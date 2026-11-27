@@ -15,13 +15,13 @@ import '../routes.dart';
 import '../sheets.dart';
 import '../shell.dart';
 import '../widgets/artwork.dart';
-import '../widgets/common.dart';
 import '../widgets/play_icon.dart';
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 
 import '../widgets/pressable.dart';
-import '../widgets/song_tile.dart';
+import 'equalizer_sheet.dart';
 import 'lyrics_view.dart';
 import 'playback_sheet.dart';
 import 'queue_sheet.dart';
@@ -60,139 +60,116 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
       });
       return const SizedBox.shrink();
     }
-    final artColor = ref.watch(artworkColorProvider(song)).value;
-    final glow = artColor ?? BigaColors.goldLight;
-    final bg = Theme.of(context).scaffoldBackgroundColor;
+    // The player always sits on dark blurred art, in light mode too.
+    const bg = Color(0xFF0C0C0E);
     final dur = Motion.d(context, 700);
 
-    return GestureDetector(
-      // Swipe down anywhere outside the lyrics to close.
-      onVerticalDragUpdate: _lyrics ? null : (d) => setState(() => _dragDy = math.max(0, _dragDy + d.delta.dy)),
-      onVerticalDragEnd: _lyrics
-          ? null
-          : (d) {
-              if (_dragDy > 140 || (d.primaryVelocity ?? 0) > 700) {
-                _close();
-              } else {
-                setState(() => _dragDy = 0);
-              }
-            },
-      child: AnimatedContainer(
-        duration: _dragDy == 0 ? Motion.d(context, 260) : Duration.zero,
-        curve: BigaCurves.spring,
-        transform: Matrix4.translationValues(0, _dragDy * 0.6, 0),
-        child: Material(
-          color: bg,
-          clipBehavior: Clip.antiAlias,
-          borderRadius: BorderRadius.circular(_dragDy > 0 ? 32 : 0),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              // Ambient background: blurred art + a color wash that eases between songs.
-              Positioned.fill(
-                child: AnimatedSwitcher(
-                  duration: dur,
-                  child: Opacity(
-                    key: ValueKey(song.albumId.isEmpty ? song.id : song.albumId),
-                    opacity: 0.32,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: GestureDetector(
+        // Swipe down anywhere outside the lyrics to close.
+        onVerticalDragUpdate: _lyrics ? null : (d) => setState(() => _dragDy = math.max(0, _dragDy + d.delta.dy)),
+        onVerticalDragEnd: _lyrics
+            ? null
+            : (d) {
+                if (_dragDy > 140 || (d.primaryVelocity ?? 0) > 700) {
+                  _close();
+                } else {
+                  setState(() => _dragDy = 0);
+                }
+              },
+        child: AnimatedContainer(
+          duration: _dragDy == 0 ? Motion.d(context, 260) : Duration.zero,
+          curve: BigaCurves.spring,
+          transform: Matrix4.translationValues(0, _dragDy * 0.6, 0),
+          child: Material(
+            color: bg,
+            clipBehavior: Clip.antiAlias,
+            borderRadius: BorderRadius.circular(_dragDy > 0 ? 32 : 0),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // Blurred artwork fills the screen, under a soft dark veil that
+                // keeps white text readable on any cover.
+                Positioned.fill(
+                  child: AnimatedSwitcher(
+                    duration: dur,
                     child: ImageFiltered(
-                      imageFilter: ImageFilter.blur(sigmaX: 60, sigmaY: 60, tileMode: TileMode.decal),
-                      child: Transform.scale(scale: 1.4, child: Artwork(song: song, radius: 0, iconScale: 0)),
+                      key: ValueKey(song.albumId.isEmpty ? song.id : song.albumId),
+                      imageFilter: ImageFilter.blur(sigmaX: 50, sigmaY: 50, tileMode: TileMode.clamp),
+                      child: Transform.scale(scale: 1.3, child: Artwork(song: song, radius: 0, iconScale: 0)),
                     ),
                   ),
                 ),
-              ),
-              TweenAnimationBuilder<Color?>(
-                tween: ColorTween(end: glow),
-                duration: dur,
-                builder: (context, c, _) => DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Color.alphaBlend((c ?? glow).withValues(alpha: 0.42), bg),
-                        Color.alphaBlend((c ?? glow).withValues(alpha: 0.12), bg),
-                        bg,
-                      ],
-                      stops: const [0, 0.42, 0.78],
-                    ),
-                  ),
-                ),
-              ),
-              SafeArea(
-                child: LayoutBuilder(
-                  builder: (context, c) {
-                    final top = _TopBar(song: song, lyrics: _lyrics, onClose: _close);
-                    final stage = _Stage(
-                      song: song,
-                      lyrics: _lyrics,
-                      onToggleLyrics: () => setState(() => _lyrics = !_lyrics),
-                    );
-                    final controls = Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const _Seek(),
-                        const SizedBox(height: 14),
-                        const _Controls(),
-                        const SizedBox(height: 22),
-                        _BottomActions(lyrics: _lyrics, onLyrics: () => setState(() => _lyrics = !_lyrics)),
-                        const SizedBox(height: 12),
-                        const _Footer(),
-                        const SizedBox(height: 8),
-                      ],
-                    );
-                    // Landscape phones and tablets: artwork on the left, controls on the right.
-                    if (c.maxWidth > c.maxHeight && c.maxWidth >= 560) {
-                      return Column(
+                const ColoredBox(color: Color(0x52000000)),
+                SafeArea(
+                  child: LayoutBuilder(
+                    builder: (context, c) {
+                      final top = _TopBar(song: song, onClose: _close);
+                      final stage = _Stage(song: song, lyrics: _lyrics);
+                      final controls = Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          top,
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Expanded(child: stage),
-                                Expanded(
-                                  child: Center(
-                                    child: SingleChildScrollView(
-                                      child: ConstrainedBox(
-                                        constraints: const BoxConstraints(maxWidth: 560),
-                                        child: controls,
+                          _ActionRow(song: song),
+                          const SizedBox(height: 8),
+                          const _Seek(),
+                          const SizedBox(height: 16),
+                          const _Controls(),
+                          const SizedBox(height: 16),
+                          _BottomActions(lyrics: _lyrics, onLyrics: () => setState(() => _lyrics = !_lyrics)),
+                          const SizedBox(height: 8),
+                        ],
+                      );
+                      // Landscape phones and tablets: artwork on the left, controls on the right.
+                      if (c.maxWidth > c.maxHeight && c.maxWidth >= 560) {
+                        return Column(
+                          children: [
+                            top,
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  Expanded(child: stage),
+                                  Expanded(
+                                    child: Center(
+                                      child: SingleChildScrollView(
+                                        child: ConstrainedBox(
+                                          constraints: const BoxConstraints(maxWidth: 560),
+                                          child: controls,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        );
+                      }
+                      // Portrait: the artwork takes whatever the header and controls
+                      // leave, so everything fits on one screen. Only very short screens
+                      // or very large fonts make the player scroll.
+                      final stageH = math.max(_Stage.minHeight, c.maxHeight - _topH - _controlsH);
+                      return SingleChildScrollView(
+                        physics: const ClampingScrollPhysics(),
+                        child: Column(
+                          children: [
+                            _SizeReporter(
+                              onSize: (s) => _report(top: s.height),
+                              child: top,
+                            ),
+                            SizedBox(height: stageH, child: stage),
+                            _SizeReporter(
+                              onSize: (s) => _report(controls: s.height),
+                              child: controls,
+                            ),
+                          ],
+                        ),
                       );
-                    }
-                    // Portrait: like the original design, the artwork spans the width,
-                    // and the whole player scrolls when the screen is too short.
-                    const pad = BigaSpace.gutter + 8;
-                    final fullArt = math.min(c.maxWidth - pad * 2, 520.0);
-                    final minStage = fullArt + _Stage.titleBlockHeight(context) + 36;
-                    final stageH = math.max(minStage, c.maxHeight - _topH - _controlsH);
-                    return SingleChildScrollView(
-                      physics: const ClampingScrollPhysics(),
-                      child: Column(
-                        children: [
-                          _SizeReporter(
-                            onSize: (s) => _report(top: s.height),
-                            child: top,
-                          ),
-                          SizedBox(height: stageH, child: stage),
-                          _SizeReporter(
-                            onSize: (s) => _report(controls: s.height),
-                            child: controls,
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -200,39 +177,82 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
   }
 }
 
-class _TopBar extends StatelessWidget {
-  const _TopBar({required this.song, required this.lyrics, required this.onClose});
+/// White ink used across the player, which always sits on dark blurred art.
+const _ink = kOnImage;
+Color _inkAt(double opacity) => kOnImage.withValues(alpha: opacity);
+
+/// Back on the left, equalizer on the right, the song title centered between
+/// them on the same line, and the artist just below.
+class _TopBar extends ConsumerWidget {
+  const _TopBar({required this.song, required this.onClose});
   final Song song;
-  final bool lyrics;
   final VoidCallback onClose;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tt = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-      child: Row(
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+      child: Column(
         children: [
-          BigaIconButton(
-            icon: Icons.keyboard_arrow_down_rounded,
-            tooltip: 'Close player',
-            size: 32,
-            onPressed: onClose,
+          Row(
+            children: [
+              BigaIconButton(
+                icon: Icons.keyboard_arrow_down_rounded,
+                tooltip: 'Close player',
+                size: 28,
+                color: _ink,
+                onPressed: onClose,
+              ),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: Motion.d(context, 320),
+                  child: Text(
+                    song.title,
+                    key: ValueKey(song.id),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: playerTitleStyle(tt),
+                  ),
+                ),
+              ),
+              BigaIconButton(
+                icon: Icons.tune_rounded,
+                tooltip: 'Equalizer',
+                size: 26,
+                color: _ink,
+                onPressed: () => showEqualizer(context),
+              ),
+            ],
           ),
-          Expanded(
-            child: Column(
-              children: [
-                Eyebrow(lyrics ? 'Lyrics' : 'Now playing'),
-                const SizedBox(height: 6),
-                Text(song.album, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodyMedium),
-              ],
+          // The artist opens their page; the tap area is a full 48dp tall.
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              final a = ref.read(libraryIndexProvider).artistsByName[song.artist];
+              if (a == null || !song.hasKnownArtist) return;
+              Navigator.of(context).pop();
+              final nav = shellNavigatorKey.currentState;
+              if (nav != null) openArtist(nav.context, a);
+            },
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(48, 6, 48, 0),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  heightFactor: 1,
+                  child: Text(
+                    song.artist,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: playerArtistStyle(tt),
+                  ),
+                ),
+              ),
             ),
-          ),
-          BigaIconButton(
-            icon: Icons.more_horiz_rounded,
-            tooltip: 'Track options',
-            size: 30,
-            onPressed: () => showSongOptions(context, song),
           ),
         ],
       ),
@@ -240,136 +260,39 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-/// Artwork, title and (optionally) lyrics. When lyrics open, the artwork
-/// glides up into a thumbnail beside the title and the lyrics rise beneath.
-class _Stage extends ConsumerWidget {
-  const _Stage({required this.song, required this.lyrics, required this.onToggleLyrics});
+/// The artwork, or the lyrics in its place.
+class _Stage extends StatelessWidget {
+  const _Stage({required this.song, required this.lyrics});
   final Song song;
   final bool lyrics;
-  final VoidCallback onToggleLyrics;
 
-  /// Room for a two-line title and the artist at the current font size.
-  static double titleBlockHeight(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    return textLineHeight(context, playerTitleStyle(tt)) * 2 +
-        2 +
-        math.max(48, textLineHeight(context, tt.titleMedium!)) +
-        28;
-  }
+  static const minHeight = 200.0;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tt = Theme.of(context).textTheme;
-    final fav = ref.watch(collectionsProvider.select((c) => c.isFavorite(song.id)));
-    final d = Motion.d(context, 560);
-    const curve = BigaCurves.emphasized;
+  Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, c) {
-        const pad = BigaSpace.gutter + 8;
-        final titleBlock = titleBlockHeight(context);
-        final big = math.max(120.0, math.min(c.maxWidth - pad * 2, c.maxHeight - titleBlock - 24));
-        const small = 64.0;
-        final artSize = lyrics ? small : big;
-        final artLeft = lyrics ? pad : (c.maxWidth - big) / 2;
-        final artTop = lyrics ? 12.0 : math.max(8.0, (c.maxHeight - big - titleBlock) / 2);
-        final titleTop = lyrics ? 12.0 : artTop + big + 28;
-        final titleLeft = lyrics ? pad + small + 16 : pad;
-
-        return Stack(
-          children: [
-            AnimatedPositioned(
-              duration: d,
-              curve: curve,
-              left: artLeft,
-              top: artTop,
-              width: artSize,
-              height: artSize,
-              child: GestureDetector(
-                onTap: lyrics ? onToggleLyrics : null,
-                child: Hero(
-                  tag: 'now-art',
-                  child: _FloatingArt(song: song, size: artSize, radius: lyrics ? 16 : BigaRadii.art, enabled: !lyrics),
-                ),
-              ),
-            ),
-            AnimatedPositioned(
-              duration: d,
-              curve: curve,
-              left: titleLeft,
-              right: pad - 8,
-              top: titleTop,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: AnimatedSwitcher(
-                      duration: Motion.d(context, 320),
-                      child: Column(
-                        key: ValueKey(song.id),
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          AnimatedDefaultTextStyle(
-                            duration: d,
-                            curve: curve,
-                            style: lyrics ? tt.titleLarge! : playerTitleStyle(tt),
-                            child: Text(song.title, maxLines: lyrics ? 1 : 2, overflow: TextOverflow.ellipsis),
-                          ),
-                          SizedBox(height: lyrics ? 0 : 2),
-                          GestureDetector(
-                            onTap: () {
-                              final a = ref.read(libraryIndexProvider).artistsByName[song.artist];
-                              if (a == null || !song.hasKnownArtist) return;
-                              Navigator.of(context).pop();
-                              final nav = shellNavigatorKey.currentState;
-                              if (nav != null) openArtist(nav.context, a);
-                            },
-                            behavior: HitTestBehavior.opaque,
-                            // A full 48dp tap area for opening the artist.
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(minHeight: 48),
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                heightFactor: 1,
-                                child: Text(
-                                  song.artist,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: tt.titleMedium!.copyWith(
-                                    color: BigaColors.textMuted,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+        const pad = 24.0;
+        final art = math.max(120.0, math.min(math.min(c.maxWidth - pad * 2, 560.0), c.maxHeight - 16));
+        return AnimatedSwitcher(
+          duration: Motion.d(context, 420),
+          switchInCurve: BigaCurves.emphasized,
+          child: lyrics
+              ? PlayerInk(
+                  key: const ValueKey('lyrics'),
+                  child: LyricsView(song: song),
+                )
+              : Center(
+                  key: const ValueKey('art'),
+                  child: SizedBox(
+                    width: art,
+                    height: art,
+                    child: Hero(
+                      tag: 'now-art',
+                      child: _FloatingArt(song: song, size: art, radius: BigaRadii.art, enabled: true),
                     ),
                   ),
-                  _Heart(active: fav, onTap: () => ref.read(collectionsProvider.notifier).toggleFavorite(song.id)),
-                ],
-              ),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              top: small + 36,
-              bottom: 0,
-              child: IgnorePointer(
-                ignoring: !lyrics,
-                child: AnimatedOpacity(
-                  duration: Motion.d(context, 420),
-                  opacity: lyrics ? 1 : 0,
-                  child: AnimatedSlide(
-                    duration: d,
-                    curve: curve,
-                    offset: lyrics ? Offset.zero : const Offset(0, 0.08),
-                    child: lyrics ? LyricsView(song: song) : const SizedBox.shrink(),
-                  ),
                 ),
-              ),
-            ),
-          ],
         );
       },
     );
@@ -458,11 +381,7 @@ class _FloatingArtState extends ConsumerState<_FloatingArt> with SingleTickerPro
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(widget.radius),
               boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: playing ? 0.55 : 0.35),
-                  blurRadius: playing ? 48 : 24,
-                  offset: Offset(0, playing ? 26 : 12),
-                ),
+                BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 24, offset: const Offset(0, 8)),
               ],
             ),
             child: AnimatedSwitcher(
@@ -487,43 +406,59 @@ class _FloatingArtState extends ConsumerState<_FloatingArt> with SingleTickerPro
   }
 }
 
-class _Heart extends StatelessWidget {
-  const _Heart({required this.active, required this.onTap});
-  final bool active;
-  final VoidCallback onTap;
+/// Favorite, add to playlist, sleep timer and more, evenly spaced in one row.
+class _ActionRow extends ConsumerWidget {
+  const _ActionRow({required this.song});
+  final Song song;
 
   @override
-  Widget build(BuildContext context) {
-    return Consumer(
-      builder: (context, ref, _) {
-        final accent = ref.watch(accentProvider);
-        return Pressable(
-          onTap: onTap,
-          scale: 0.8,
-          haptic: false,
-          semanticLabel: active ? 'Remove favorite' : 'Add favorite',
-          child: Padding(
-            padding: const EdgeInsets.all(10),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final accent = ref.watch(accentProvider);
+    final fav = ref.watch(collectionsProvider.select((c) => c.isFavorite(song.id)));
+    final sleeping = ref.watch(sleepTimerProvider.select((s) => s.active));
+    Widget action(IconData icon, String label, VoidCallback onTap, {bool active = false}) => Tooltip(
+      message: label,
+      child: Pressable(
+        onTap: onTap,
+        scale: 0.85,
+        semanticLabel: label,
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Center(
             child: AnimatedSwitcher(
-              duration: Motion.d(context, 360),
+              duration: Motion.d(context, 300),
               transitionBuilder: (child, anim) => ScaleTransition(
                 scale: CurvedAnimation(parent: anim, curve: BigaCurves.elastic),
                 child: child,
               ),
-              child: Icon(
-                active ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                key: ValueKey(active),
-                color: active ? accent : BigaColors.text,
-                size: 32,
-              ),
+              child: Icon(icon, key: ValueKey(icon), size: 26, color: active ? accent : _inkAt(0.9)),
             ),
           ),
-        );
-      },
+        ),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          action(
+            fav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+            fav ? 'Remove favorite' : 'Add favorite',
+            () => ref.read(collectionsProvider.notifier).toggleFavorite(song.id),
+            active: fav,
+          ),
+          action(Icons.add_box_outlined, 'Add to playlist', () => showAddToPlaylist(context, [song])),
+          action(Icons.timer_outlined, 'Sleep timer', () => showSleepTimer(context), active: sleeping),
+          action(Icons.more_vert_rounded, 'Track options', () => showSongOptions(context, song)),
+        ],
+      ),
     );
   }
 }
 
+/// Back 10s, the progress bar with its times, and forward 10s.
 class _Seek extends ConsumerStatefulWidget {
   const _Seek();
 
@@ -541,71 +476,85 @@ class _SeekState extends ConsumerState<_Seek> {
     final dur = ref.watch(durationProvider).value ?? song?.duration ?? Duration.zero;
     final total = dur.inMilliseconds.toDouble();
     final value = _drag ?? (total <= 0 ? 0.0 : pos.inMilliseconds.clamp(0, total).toDouble());
-    final tt = Theme.of(context).textTheme;
+    final timeStyle = playerTimeStyle(Theme.of(context).textTheme);
+    final handler = ref.read(audioHandlerProvider);
+    Widget time(String text, Alignment a) => Expanded(
+      child: Align(
+        alignment: a,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(text, maxLines: 1, style: timeStyle),
+        ),
+      ),
+    );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: BigaSpace.gutter + 2),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Column(
         children: [
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              trackHeight: _drag != null ? 5 : 3,
-              thumbShape: RoundSliderThumbShape(enabledThumbRadius: _drag != null ? 9 : 7),
-              overlayShape: const RoundSliderOverlayShape(overlayRadius: 18),
-              padding: EdgeInsets.zero,
-            ),
-            child: SizedBox(
-              height: 28,
-              child: Slider(
-                value: value.clamp(0, total <= 0 ? 1 : total),
-                max: total <= 0 ? 1 : total,
-                onChangeStart: total <= 0 ? null : (v) => setState(() => _drag = v),
-                onChanged: total <= 0 ? null : (v) => setState(() => _drag = v),
-                onChangeEnd: total <= 0
-                    ? null
-                    : (v) {
-                        ref.read(audioHandlerProvider).seek(Duration(milliseconds: v.round()));
-                        setState(() => _drag = null);
-                      },
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Times shrink rather than wrap when large fonts leave little room.
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      formatDuration(Duration(milliseconds: value.round())),
-                      maxLines: 1,
-                      style: tt.bodyMedium,
-                    ),
-                  ),
+              // Nudged up so the ±10 buttons line up with the bar, not the times.
+              Transform.translate(
+                offset: const Offset(0, -8),
+                child: BigaIconButton(
+                  icon: Icons.replay_10_rounded,
+                  tooltip: 'Back 10 seconds',
+                  size: 24,
+                  color: _inkAt(0.9),
+                  onPressed: () => handler.skipBy(const Duration(seconds: -10)),
                 ),
               ),
-              BigaIconButton(
-                icon: Icons.replay_10_rounded,
-                tooltip: 'Back 10 seconds',
-                size: 26,
-                onPressed: () => ref.read(audioHandlerProvider).skipBy(const Duration(seconds: -10)),
-              ),
-              const SizedBox(width: 18),
-              BigaIconButton(
-                icon: Icons.forward_10_rounded,
-                tooltip: 'Forward 10 seconds',
-                size: 26,
-                onPressed: () => ref.read(audioHandlerProvider).skipBy(const Duration(seconds: 10)),
-              ),
               Expanded(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(formatDuration(dur), maxLines: 1, style: tt.bodyMedium),
-                  ),
+                child: Column(
+                  children: [
+                    SliderTheme(
+                      data: SliderTheme.of(context).copyWith(
+                        trackHeight: 4,
+                        activeTrackColor: _inkAt(0.95),
+                        inactiveTrackColor: _inkAt(0.20),
+                        thumbColor: _ink,
+                        overlayColor: _inkAt(0.12),
+                        trackShape: const RoundedRectSliderTrackShape(),
+                        thumbShape: RoundSliderThumbShape(enabledThumbRadius: _drag != null ? 8 : 6, elevation: 0),
+                        overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+                        padding: EdgeInsets.zero,
+                      ),
+                      child: SizedBox(
+                        height: 32,
+                        child: Slider(
+                          value: value.clamp(0, total <= 0 ? 1 : total),
+                          max: total <= 0 ? 1 : total,
+                          semanticFormatterCallback: (v) => formatDuration(Duration(milliseconds: v.round())),
+                          onChangeStart: total <= 0 ? null : (v) => setState(() => _drag = v),
+                          onChanged: total <= 0 ? null : (v) => setState(() => _drag = v),
+                          onChangeEnd: total <= 0
+                              ? null
+                              : (v) {
+                                  handler.seek(Duration(milliseconds: v.round()));
+                                  setState(() => _drag = null);
+                                },
+                        ),
+                      ),
+                    ),
+                    // Times line up with the two ends of the bar.
+                    Row(
+                      children: [
+                        time(formatDuration(Duration(milliseconds: value.round())), Alignment.centerLeft),
+                        time(formatDuration(dur), Alignment.centerRight),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Transform.translate(
+                offset: const Offset(0, -8),
+                child: BigaIconButton(
+                  icon: Icons.forward_10_rounded,
+                  tooltip: 'Forward 10 seconds',
+                  size: 24,
+                  color: _inkAt(0.9),
+                  onPressed: () => handler.skipBy(const Duration(seconds: 10)),
                 ),
               ),
             ],
@@ -616,6 +565,7 @@ class _SeekState extends ConsumerState<_Seek> {
   }
 }
 
+/// Shuffle, previous, play, next and repeat, with play as the centerpiece.
 class _Controls extends ConsumerWidget {
   const _Controls();
 
@@ -626,69 +576,71 @@ class _Controls extends ConsumerWidget {
     final shuffle = ref.watch(shuffleProvider).value ?? false;
     final repeat = ref.watch(repeatProvider).value ?? RepeatSetting.off;
     final accent = ref.watch(accentProvider);
-    // Narrow phones get a slightly smaller play button so all five controls fit.
-    final compact = MediaQuery.sizeOf(context).width < 370;
-    final playSize = compact ? 76.0 : (MediaQuery.sizeOf(context).width >= 400 ? 100.0 : 92.0);
+    // Narrow phones get a slightly smaller play button so every control keeps
+    // a full 48dp touch area.
+    final compact = MediaQuery.sizeOf(context).width < 360;
+    final playSize = compact ? 76.0 : 84.0;
+    final gap = compact ? 12.0 : 20.0; // + 8dp button padding = 28dp to the icon
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: compact ? 4 : 14),
+      padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 16),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          _Toggle(
-            icon: Icons.shuffle_rounded,
-            active: shuffle,
-            accent: accent,
-            tooltip: shuffle ? 'Disable shuffle' : 'Enable shuffle',
-            onTap: handler.toggleShuffle,
-          ),
-          BigaIconButton(
-            icon: Icons.skip_previous_rounded,
-            tooltip: 'Previous track',
-            size: compact ? 34 : 40,
-            padding: compact ? 8 : 12,
-            onPressed: handler.skipToPrevious,
-          ),
-          Pressable(
-            onTap: handler.togglePlay,
-            scale: 0.9,
-            semanticLabel: playing ? 'Pause' : 'Play',
-            child: AnimatedContainer(
-              duration: Motion.d(context, 400),
-              width: playSize,
-              height: playSize,
-              decoration: BoxDecoration(
-                color: BigaColors.playButton,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: BigaColors.playButton.withValues(alpha: playing ? 0.22 : 0.1),
-                    blurRadius: playing ? 36 : 18,
-                    spreadRadius: playing ? 2 : 0,
-                  ),
-                ],
-              ),
-              child: Center(
-                child: PlayPauseIcon(playing: playing, size: compact ? 38 : 44, color: BigaColors.onPlayButton),
+          Expanded(
+            child: Center(
+              child: _Toggle(
+                icon: Icons.shuffle_rounded,
+                active: shuffle,
+                accent: accent,
+                tooltip: shuffle ? 'Disable shuffle' : 'Enable shuffle',
+                onTap: handler.toggleShuffle,
               ),
             ),
           ),
           BigaIconButton(
+            icon: Icons.skip_previous_rounded,
+            tooltip: 'Previous track',
+            size: 32,
+            padding: 8,
+            color: _ink,
+            onPressed: handler.skipToPrevious,
+          ),
+          SizedBox(width: gap),
+          Pressable(
+            onTap: handler.togglePlay,
+            scale: 0.9,
+            semanticLabel: playing ? 'Pause' : 'Play',
+            child: Container(
+              width: playSize,
+              height: playSize,
+              decoration: BoxDecoration(color: _inkAt(0.18), shape: BoxShape.circle),
+              child: Center(
+                child: PlayPauseIcon(playing: playing, size: 36, color: _ink),
+              ),
+            ),
+          ),
+          SizedBox(width: gap),
+          BigaIconButton(
             icon: Icons.skip_next_rounded,
             tooltip: 'Next track',
-            size: compact ? 34 : 40,
-            padding: compact ? 8 : 12,
+            size: 32,
+            padding: 8,
+            color: _ink,
             onPressed: handler.skipToNext,
           ),
-          _Toggle(
-            icon: repeat == RepeatSetting.one ? Icons.repeat_one_rounded : Icons.repeat_rounded,
-            active: repeat != RepeatSetting.off,
-            accent: accent,
-            tooltip: switch (repeat) {
-              RepeatSetting.off => 'Repeat all',
-              RepeatSetting.all => 'Repeat one',
-              RepeatSetting.one => 'Repeat off',
-            },
-            onTap: handler.cycleRepeat,
+          Expanded(
+            child: Center(
+              child: _Toggle(
+                icon: repeat == RepeatSetting.one ? Icons.repeat_one_rounded : Icons.repeat_rounded,
+                active: repeat != RepeatSetting.off,
+                accent: accent,
+                tooltip: switch (repeat) {
+                  RepeatSetting.off => 'Repeat all',
+                  RepeatSetting.all => 'Repeat one',
+                  RepeatSetting.one => 'Repeat off',
+                },
+                onTap: handler.cycleRepeat,
+              ),
+            ),
           ),
         ],
       ),
@@ -718,19 +670,15 @@ class _Toggle extends StatelessWidget {
         onTap: onTap,
         scale: 0.85,
         semanticLabel: tooltip,
-        child: Padding(
-          padding: const EdgeInsets.all(10),
+        child: SizedBox(
+          width: 48,
+          height: 48,
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               AnimatedSwitcher(
                 duration: Motion.d(context, 240),
-                child: Icon(
-                  icon,
-                  key: ValueKey(icon),
-                  size: 30,
-                  color: active ? accent : BigaColors.text.withValues(alpha: 0.85),
-                ),
+                child: Icon(icon, key: ValueKey(icon), size: 26, color: active ? accent : _inkAt(0.9)),
               ),
               const SizedBox(height: 4),
               AnimatedContainer(
@@ -747,6 +695,7 @@ class _Toggle extends StatelessWidget {
   }
 }
 
+/// Lyrics, speed and queue.
 class _BottomActions extends ConsumerWidget {
   const _BottomActions({required this.lyrics, required this.onLyrics});
   final bool lyrics;
@@ -755,74 +704,54 @@ class _BottomActions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final accent = ref.watch(accentProvider);
-    final sleeping = ref.watch(sleepTimerProvider.select((s) => s.active));
     final speed = ref.watch(settingsProvider.select((s) => s.speed));
     final speedChanged = (speed - 1).abs() > 0.01;
     final tt = Theme.of(context).textTheme;
     // Words beside the icons only when they fit; the icons keep their spoken labels.
-    final width = MediaQuery.sizeOf(context).width;
-    final roomy = width >= 520 || (width >= 350 && MediaQuery.textScalerOf(context).scale(16) <= 19);
-    final showLabels = roomy;
+    final roomy = MediaQuery.textScalerOf(context).scale(16) <= 19;
     Widget action(IconData icon, String? label, bool active, VoidCallback onTap, String semantic) => Pressable(
       onTap: onTap,
       semanticLabel: semantic,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 28, color: active ? accent : BigaColors.text.withValues(alpha: 0.85)),
-            if (label != null && (showLabels || label != semantic)) ...[
-              const SizedBox(width: 12),
-              Text(
-                label,
-                style: tt.titleMedium!.copyWith(
-                  color: active ? accent : BigaColors.text.withValues(alpha: 0.85),
-                  fontWeight: FontWeight.w500,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 24, color: active ? accent : _inkAt(0.9)),
+              if (label != null && (roomy || label != semantic)) ...[
+                const SizedBox(width: 8),
+                Text(
+                  label,
+                  style: tt.bodyMedium!.copyWith(
+                    fontSize: 13 * (tt.bodyMedium!.fontSize! / 14),
+                    fontWeight: FontWeight.w500,
+                    color: active ? accent : _inkAt(0.9),
+                  ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
-    return Wrap(
-      alignment: WrapAlignment.spaceEvenly,
-      children: [
-        action(Icons.format_quote_rounded, 'Lyrics', lyrics, onLyrics, 'Lyrics'),
-        action(Icons.bedtime_outlined, null, sleeping, () => showSleepTimer(context), 'Sleep timer'),
-        action(
-          Icons.speed_rounded,
-          speedChanged ? speedLabel(speed) : null,
-          speedChanged,
-          () => showPlaybackSheet(context),
-          'Speed and volume',
-        ),
-        action(Icons.queue_music_rounded, 'Queue', false, () => showQueue(context), 'Queue'),
-      ],
-    );
-  }
-}
-
-class _Footer extends StatelessWidget {
-  const _Footer();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const WaveMark(size: 18, color: BigaColors.goldLight),
-        const SizedBox(width: 12),
-        Flexible(
-          child: Text(
-            'ON THIS DEVICE',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.labelSmall,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Wrap(
+        alignment: WrapAlignment.spaceEvenly,
+        children: [
+          action(Icons.format_quote_rounded, 'Lyrics', lyrics, onLyrics, 'Lyrics'),
+          action(
+            Icons.speed_rounded,
+            speedChanged ? speedLabel(speed) : 'Speed',
+            speedChanged,
+            () => showPlaybackSheet(context),
+            'Speed and volume',
           ),
-        ),
-      ],
+          action(Icons.queue_music_rounded, 'Queue', false, () => showQueue(context), 'Queue'),
+        ],
+      ),
     );
   }
 }
@@ -854,10 +783,33 @@ class _RenderSizeReporter extends RenderProxyBox {
   }
 }
 
-/// The large song title on the player: big and a little lighter, as in 1.2.0.
-TextStyle playerTitleStyle(TextTheme tt) => tt.displaySmall!.copyWith(
-  fontSize: tt.displaySmall!.fontSize! * 0.92,
-  fontWeight: FontWeight.w600,
-  letterSpacing: -1.0,
-  height: 1.1,
+/// Player song title: 24 / medium / 28 line height, in the phone's own sans.
+TextStyle playerTitleStyle(TextTheme tt) {
+  final base = tt.headlineSmall!; // 24 at the standard in-app text size
+  return base.copyWith(
+    fontFamily: 'Roboto',
+    fontVariations: const [],
+    fontWeight: FontWeight.w500,
+    letterSpacing: 0,
+    height: 28 / 24,
+    color: _ink,
+  );
+}
+
+/// Player artist: 16 / regular at 70%.
+TextStyle playerArtistStyle(TextTheme tt) => tt.bodyLarge!.copyWith(
+  fontFamily: 'Roboto',
+  fontVariations: const [],
+  fontWeight: FontWeight.w400,
+  color: _inkAt(0.7),
+);
+
+/// Player times: 13 / medium at 80%.
+TextStyle playerTimeStyle(TextTheme tt) => tt.bodyMedium!.copyWith(
+  fontFamily: 'Roboto',
+  fontVariations: const [],
+  fontSize: 13 * (tt.bodyMedium!.fontSize! / 14),
+  fontWeight: FontWeight.w500,
+  fontFeatures: const [FontFeature.tabularFigures()],
+  color: _inkAt(0.8),
 );

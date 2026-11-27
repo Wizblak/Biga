@@ -41,7 +41,7 @@ Builds are signed with the Biga upload key, which is stored as the repository se
 
 ## Build it on your PC (Windows)
 
-This environment can't download the Android SDK, so the APK has to be built on your PC. The code passes `flutter analyze` and all 62 tests.
+This environment can't download the Android SDK, so the APK has to be built on your PC. The code passes `flutter analyze` and all 63 tests.
 
 1. Install **Flutter** (stable, 3.50 or newer), following https://docs.flutter.dev/get-started/install/windows/mobile. Install **Android Studio** too. It provides the Android SDK, and Flutter needs JDK 21 or newer.
 2. Open a terminal in this folder and run:
@@ -122,7 +122,7 @@ android/app/src/main/
   AndroidManifest.xml        permissions, playback service, Android Auto
   res/                       launcher icon (adaptive + themed), splash, notification icon
 assets/                      Manrope font (OFL), welcome image
-test/                        62 tests: LRC, lyrics, titles, genres, folders, search,
+test/                        63 tests: LRC, lyrics, titles, genres, folders, search,
                              library index (10k songs), stats, collections, bookmarks,
                              backup, settings, EQ presets, bass boost, crossfade,
                              normalization, accent, light and dark themes, and

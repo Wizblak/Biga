@@ -122,10 +122,10 @@ class _SyncedLyricsState extends ConsumerState<_SyncedLyrics> {
                       style: tt.headlineMedium!.copyWith(
                         height: 1.22,
                         color: i == index
-                            ? BigaColors.text
+                            ? _text(context)
                             : (i < index
-                                  ? BigaColors.text.withValues(alpha: 0.32)
-                                  : BigaColors.text.withValues(alpha: 0.42)),
+                                  ? _text(context).withValues(alpha: 0.32)
+                                  : _text(context).withValues(alpha: 0.42)),
                         shadows: i == index
                             ? [Shadow(color: accent.withValues(alpha: 0.35), blurRadius: 24)]
                             : const [],
@@ -155,14 +155,14 @@ class _PlainLyrics extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Eyebrow('Lyrics without timing', color: BigaColors.textFaint),
+          Eyebrow('Lyrics without timing', color: _muted(context)),
           const SizedBox(height: 20),
           Text(
             lyrics.lines.map((l) => l.text).join('\n'),
             style: tt.titleLarge!.copyWith(
               height: 1.6,
               fontWeight: FontWeight.w600,
-              color: BigaColors.text.withValues(alpha: 0.86),
+              color: _text(context).withValues(alpha: 0.86),
             ),
           ),
         ],
@@ -234,9 +234,9 @@ class _Message extends StatelessWidget {
             const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4)),
             const SizedBox(height: 24),
           ],
-          Text(title, style: tt.headlineMedium),
+          Text(title, style: tt.headlineMedium!.copyWith(color: _text(context))),
           const SizedBox(height: 12),
-          Text(message, style: tt.bodyLarge!.copyWith(color: BigaColors.textMuted, height: 1.5)),
+          Text(message, style: tt.bodyLarge!.copyWith(color: _muted(context), height: 1.5)),
           if (actions.isNotEmpty) ...[
             const SizedBox(height: 28),
             Wrap(spacing: 12, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: actions),
@@ -246,3 +246,17 @@ class _Message extends StatelessWidget {
     );
   }
 }
+
+/// Makes the lyrics use the player's white ink in light mode too.
+class PlayerInk extends InheritedWidget {
+  const PlayerInk({super.key, required super.child});
+
+  static bool active(BuildContext context) => context.dependOnInheritedWidgetOfExactType<PlayerInk>() != null;
+
+  @override
+  bool updateShouldNotify(PlayerInk oldWidget) => false;
+}
+
+Color _text(BuildContext context) => PlayerInk.active(context) ? kOnImage : BigaColors.text;
+Color _muted(BuildContext context) =>
+    PlayerInk.active(context) ? kOnImage.withValues(alpha: 0.7) : BigaColors.textMuted;

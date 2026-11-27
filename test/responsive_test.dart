@@ -5,6 +5,7 @@ import 'package:biga/data/settings.dart';
 import 'package:biga/domain/models.dart';
 import 'package:biga/state/providers.dart';
 import 'package:biga/ui/routes.dart';
+import 'package:biga/ui/screens/now_playing.dart';
 import 'package:biga/ui/screens/bookmarks_sheet.dart';
 import 'package:biga/ui/screens/equalizer_sheet.dart';
 import 'package:biga/ui/screens/group_list_page.dart';
@@ -58,6 +59,22 @@ void main() {
       textSize: TextSize.large,
     );
     expect(problems, isEmpty, reason: problems.join('\n'));
+  });
+
+  testWidgets('the player fits a 360x800 phone without scrolling', (tester) async {
+    // A typical phone: 24dp status bar on top and a 24dp gesture bar below.
+    tester.view.padding = const FakeViewPadding(top: 24 * 2.625, bottom: 24 * 2.625);
+    addTearDown(tester.view.resetPadding);
+    await bootApp(tester, songs: songs, size: const Size(360, 800));
+    openNowPlaying(shellNavigatorKey.currentContext!);
+    await settle(tester, rounds: 8);
+    final scrollables = find.descendant(of: find.byType(NowPlayingScreen), matching: find.byType(Scrollable));
+    expect(scrollables, findsWidgets);
+    for (final e in scrollables.evaluate()) {
+      final state = (e as StatefulElement).state as ScrollableState;
+      if (state.axisDirection != AxisDirection.down) continue;
+      expect(state.position.maxScrollExtent, 0, reason: 'the player should not need to scroll');
+    }
   });
 
   testWidgets('touch targets are at least 48dp on the main screens', (tester) async {

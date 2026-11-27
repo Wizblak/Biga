@@ -19,12 +19,16 @@ void main() {
   });
 
   for (final (name, size, scale) in [
-    ('c0-phone', const Size(480, 1047), 1.0),
+    ('c0-phone', const Size(360, 800), 1.0),
     ('r1-320-200', const Size(320, 568), 2.0),
     ('r2-landscape', const Size(780, 360), 1.0),
     ('r3-tablet', const Size(800, 1280), 1.3),
   ]) {
     testWidgets(name, (tester) async {
+      if (name == 'c0-phone') {
+        tester.view.padding = const FakeViewPadding(top: 24 * 2.625, bottom: 24 * 2.625);
+        addTearDown(tester.view.resetPadding);
+      }
       final app = await bootApp(tester, songs: songs, size: size, textScale: scale);
       await expectLater(find.byType(BigaApp), matchesGoldenFile('shots/$name-home.png'));
       app.container.read(tabIndexProvider.notifier).set(2);

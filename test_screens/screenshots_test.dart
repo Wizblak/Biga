@@ -90,6 +90,13 @@ Future<void> loadFonts() async {
   final iconFile = File('/opt/fl/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   final icons = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.sublistView(iconFile.readAsBytesSync())));
   await icons.load();
+  // The player uses the phone's Roboto; load it so text measures like on a device.
+  final roboto = FontLoader('Roboto');
+  for (final w in ['Regular', 'Medium']) {
+    final f = File('/opt/fl/flutter/bin/cache/artifacts/material_fonts/Roboto-$w.ttf');
+    if (f.existsSync()) roboto.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
+  }
+  await roboto.load();
 }
 
 void mockChannels() {
