@@ -21,7 +21,7 @@ import '../widgets/pressable.dart';
 import 'equalizer_sheet.dart';
 import 'playback_sheet.dart';
 
-const kAppVersion = '2.1.0';
+const kAppVersion = '2.1.1';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -51,153 +51,155 @@ class SettingsScreen extends ConsumerWidget {
               child: Text('A little more you.', style: tt.bodyLarge!.copyWith(color: BigaColors.textMuted)),
             ),
           ),
-          SliverList.list(children: [
-            _NavRow(
-              icon: Icons.insights_rounded,
-              title: 'Your listening',
-              subtitle: 'Top songs, artists and genres, and time listened',
-              onTap: () => openStats(context),
-            ),
-            const _Group('Appearance'),
-            _Segmented<AppearanceMode>(
-              title: 'Theme',
-              values: AppearanceMode.values,
-              selected: s.appearance,
-              label: (m) => m.label,
-              onSelect: (m) => n.update((x) => x.copyWith(appearance: m)),
-            ),
-            for (final mode in AccentMode.values)
-              _Choice(
-                title: mode.label,
-                subtitle: mode.detail,
-                selected: s.accentMode == mode,
-                onTap: () => n.update((x) => x.copyWith(accentMode: mode)),
+          SliverList.list(
+            children: [
+              _NavRow(
+                icon: Icons.insights_rounded,
+                title: 'Your listening',
+                subtitle: 'Top songs, artists and genres, and time listened',
+                onTap: () => openStats(context),
               ),
-            _SwitchRow(
-              title: 'AMOLED black',
-              subtitle: 'Pure black backgrounds in dark mode',
-              value: s.amoled,
-              onChanged: (v) => n.update((x) => x.copyWith(amoled: v)),
-            ),
-            _Segmented<TextSize>(
-              title: 'Typography size',
-              values: TextSize.values,
-              selected: s.textSize,
-              label: (t) => t.label,
-              onSelect: (t) => n.update((x) => x.copyWith(textSize: t)),
-            ),
-            const _Group('Motion and feel'),
-            _Segmented<MotionLevel>(
-              title: 'Animation intensity',
-              caption: 'System reduced-motion preferences are always respected.',
-              values: MotionLevel.values,
-              selected: s.motion,
-              label: (m) => m.label,
-              onSelect: (m) => n.update((x) => x.copyWith(motion: m)),
-            ),
-            _SwitchRow(
-              title: 'Touch feedback',
-              subtitle: 'Subtle haptics, thoughtful moments',
-              value: s.haptics,
-              onChanged: (v) => n.update((x) => x.copyWith(haptics: v)),
-            ),
-            const _Group('Listening'),
-            _NavRow(
-              icon: Icons.equalizer_rounded,
-              title: 'Equalizer',
-              subtitle: 'Shape your sound.',
-              onTap: () => showEqualizer(context),
-            ),
-            _NavRow(
-              icon: Icons.speed_rounded,
-              title: 'Speed and volume',
-              subtitle: 'Playing at ${speedLabel(s.speed)}, volume ${(s.volume * 100).round()}%',
-              onTap: () => showPlaybackSheet(context),
-            ),
-            _Segmented<int>(
-              title: 'Crossfade',
-              caption: 'Fades each song out and the next one in.',
-              values: const [0, 2, 4, 6, 8, 12],
-              selected: s.crossfadeSec,
-              label: (v) => v == 0 ? 'Off' : '${v}s',
-              onSelect: (v) {
-                n.update((x) => x.copyWith(crossfadeSec: v));
-                ref.read(audioHandlerProvider).setCrossfade(Duration(seconds: v));
-              },
-            ),
-            _SwitchRow(
-              title: 'Even out volume',
-              subtitle: 'Measures each song once, then plays quiet and loud songs at a similar level.',
-              value: s.normalize,
-              onChanged: (v) {
-                n.update((x) => x.copyWith(normalize: v));
-                ref.read(audioHandlerProvider).setNormalize(v);
-              },
-            ),
-            _SwitchRow(
-              title: 'Remember position in long tracks',
-              subtitle: 'Audiobooks, podcasts and mixes over 20 minutes continue where you stopped.',
-              value: s.resumeLongTracks,
-              onChanged: (v) => n.update((x) => x.copyWith(resumeLongTracks: v)),
-            ),
-            _SwitchRow(
-              title: 'Automatic lyrics',
-              subtitle: 'Find lyrics when you open the lyrics view. Sends song title and artist to LRCLIB; saves results for offline listening.',
-              value: s.autoLyrics,
-              onChanged: (v) => n.update((x) => x.copyWith(autoLyrics: v)),
-            ),
-            const _Group('Your library'),
-            _NavRow(
-              icon: Icons.graphic_eq_rounded,
-              title: lib.status == ScanStatus.scanning ? 'Updating your music...' : 'Scan my music',
-              subtitle: 'Find MP3, FLAC, WAV, AAC, OGG and Opus files on your phone.',
-              onTap: lib.status == ScanStatus.scanning
-                  ? null
-                  : () async {
-                      final ok = await requestAccessAndScan(context, ref);
-                      if (ok && context.mounted) {
-                        showBigaSnack(context, 'Found ${ref.read(libraryIndexProvider).songs.length} songs.');
-                      }
-                    },
-            ),
-            _NavRow(
-              icon: Icons.file_open_rounded,
-              title: 'Import audio files',
-              subtitle: 'Choose files without a full-library scan',
-              onTap: () => importAudioFiles(context, ref),
-            ),
-            _NavRow(
-              icon: Icons.restore_rounded,
-              title: 'Restore removed songs',
-              subtitle: 'Bring back songs you removed from Biga',
-              onTap: () async {
-                await ref.read(libraryProvider.notifier).restoreRemoved();
-                if (context.mounted) showBigaSnack(context, 'Your collection is restored.');
-              },
-            ),
-            const _Group('Backup'),
-            _NavRow(
-              icon: Icons.ios_share_rounded,
-              title: 'Export backup',
-              subtitle: 'Playlists, favorites, lyrics, and preferences',
-              onTap: () => _export(context, ref),
-            ),
-            _NavRow(
-              icon: Icons.settings_backup_restore_rounded,
-              title: 'Restore backup',
-              subtitle: 'Audio files are not included in backups',
-              onTap: () => _restore(context, ref),
-            ),
-            const _Group('About'),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(BigaSpace.gutter, 4, BigaSpace.gutter, 0),
-              child: Text(
-                'Biga $kAppVersion\nPrivate by design. No account. No ads.\nManrope font licensed under SIL Open Font License 1.1.',
-                style: tt.bodyMedium!.copyWith(height: 1.6),
+              const _Group('Appearance'),
+              _Segmented<AppearanceMode>(
+                title: 'Theme',
+                values: AppearanceMode.values,
+                selected: s.appearance,
+                label: (m) => m.label,
+                onSelect: (m) => n.update((x) => x.copyWith(appearance: m)),
               ),
-            ),
-            SizedBox(height: shellBottomPadding(context, hasSong: hasSong)),
-          ]),
+              for (final mode in AccentMode.values)
+                _Choice(
+                  title: mode.label,
+                  subtitle: mode.detail,
+                  selected: s.accentMode == mode,
+                  onTap: () => n.update((x) => x.copyWith(accentMode: mode)),
+                ),
+              _SwitchRow(
+                title: 'AMOLED black',
+                subtitle: 'Pure black backgrounds in dark mode',
+                value: s.amoled,
+                onChanged: (v) => n.update((x) => x.copyWith(amoled: v)),
+              ),
+              _Segmented<TextSize>(
+                title: 'Typography size',
+                values: TextSize.values,
+                selected: s.textSize,
+                label: (t) => t.label,
+                onSelect: (t) => n.update((x) => x.copyWith(textSize: t)),
+              ),
+              const _Group('Motion and feel'),
+              _Segmented<MotionLevel>(
+                title: 'Animation intensity',
+                caption: 'System reduced-motion preferences are always respected.',
+                values: MotionLevel.values,
+                selected: s.motion,
+                label: (m) => m.label,
+                onSelect: (m) => n.update((x) => x.copyWith(motion: m)),
+              ),
+              _SwitchRow(
+                title: 'Touch feedback',
+                subtitle: 'Subtle haptics, thoughtful moments',
+                value: s.haptics,
+                onChanged: (v) => n.update((x) => x.copyWith(haptics: v)),
+              ),
+              const _Group('Listening'),
+              _NavRow(
+                icon: Icons.equalizer_rounded,
+                title: 'Equalizer',
+                subtitle: 'Shape your sound.',
+                onTap: () => showEqualizer(context),
+              ),
+              _NavRow(
+                icon: Icons.speed_rounded,
+                title: 'Speed and volume',
+                subtitle: 'Playing at ${speedLabel(s.speed)}, volume ${(s.volume * 100).round()}%',
+                onTap: () => showPlaybackSheet(context),
+              ),
+              _Segmented<int>(
+                title: 'Crossfade',
+                caption: 'Fades each song out and the next one in.',
+                values: const [0, 2, 4, 6, 8, 12],
+                selected: s.crossfadeSec,
+                label: (v) => v == 0 ? 'Off' : '${v}s',
+                onSelect: (v) {
+                  n.update((x) => x.copyWith(crossfadeSec: v));
+                  ref.read(audioHandlerProvider).setCrossfade(Duration(seconds: v));
+                },
+              ),
+              _SwitchRow(
+                title: 'Even out volume',
+                subtitle: 'Measures each song once, then plays quiet and loud songs at a similar level.',
+                value: s.normalize,
+                onChanged: (v) {
+                  n.update((x) => x.copyWith(normalize: v));
+                  ref.read(audioHandlerProvider).setNormalize(v);
+                },
+              ),
+              _SwitchRow(
+                title: 'Remember position in long tracks',
+                subtitle: 'Audiobooks, podcasts and mixes over 20 minutes continue where you stopped.',
+                value: s.resumeLongTracks,
+                onChanged: (v) => n.update((x) => x.copyWith(resumeLongTracks: v)),
+              ),
+              _SwitchRow(
+                title: 'Automatic lyrics',
+                subtitle: 'Find lyrics when you open the lyrics view. Sends song title and artist to LRCLIB; saves results for offline listening.',
+                value: s.autoLyrics,
+                onChanged: (v) => n.update((x) => x.copyWith(autoLyrics: v)),
+              ),
+              const _Group('Your library'),
+              _NavRow(
+                icon: Icons.graphic_eq_rounded,
+                title: lib.status == ScanStatus.scanning ? 'Updating your music...' : 'Scan my music',
+                subtitle: 'Find MP3, FLAC, WAV, AAC, OGG and Opus files on your phone.',
+                onTap: lib.status == ScanStatus.scanning
+                    ? null
+                    : () async {
+                        final ok = await requestAccessAndScan(context, ref);
+                        if (ok && context.mounted) {
+                          showBigaSnack(context, 'Found ${ref.read(libraryIndexProvider).songs.length} songs.');
+                        }
+                      },
+              ),
+              _NavRow(
+                icon: Icons.file_open_rounded,
+                title: 'Import audio files',
+                subtitle: 'Choose files without a full-library scan',
+                onTap: () => importAudioFiles(context, ref),
+              ),
+              _NavRow(
+                icon: Icons.restore_rounded,
+                title: 'Restore removed songs',
+                subtitle: 'Bring back songs you removed from Biga',
+                onTap: () async {
+                  await ref.read(libraryProvider.notifier).restoreRemoved();
+                  if (context.mounted) showBigaSnack(context, 'Your collection is restored.');
+                },
+              ),
+              const _Group('Backup'),
+              _NavRow(
+                icon: Icons.ios_share_rounded,
+                title: 'Export backup',
+                subtitle: 'Playlists, favorites, lyrics, and preferences',
+                onTap: () => _export(context, ref),
+              ),
+              _NavRow(
+                icon: Icons.settings_backup_restore_rounded,
+                title: 'Restore backup',
+                subtitle: 'Audio files are not included in backups',
+                onTap: () => _restore(context, ref),
+              ),
+              const _Group('About'),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(BigaSpace.gutter, 4, BigaSpace.gutter, 0),
+                child: Text(
+                  'Biga $kAppVersion\nPrivate by design. No account. No ads.\nManrope font licensed under SIL Open Font License 1.1.',
+                  style: tt.bodyMedium!.copyWith(height: 1.6),
+                ),
+              ),
+              SizedBox(height: shellBottomPadding(context, hasSong: hasSong)),
+            ],
+          ),
         ],
       ),
     );
@@ -257,10 +259,8 @@ class _Group extends StatelessWidget {
   final String title;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(BigaSpace.gutter, 36, BigaSpace.gutter, 10),
-        child: Eyebrow(title),
-      );
+  Widget build(BuildContext context) =>
+      Padding(padding: const EdgeInsets.fromLTRB(BigaSpace.gutter, 36, BigaSpace.gutter, 10), child: Eyebrow(title));
 }
 
 class _NavRow extends StatelessWidget {
@@ -279,25 +279,30 @@ class _NavRow extends StatelessWidget {
       semanticLabel: title,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: BigaSpace.gutter, vertical: 14),
-        child: Row(children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainer,
-              borderRadius: BorderRadius.circular(14),
+        child: Row(
+          children: [
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainer,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(icon, size: 22),
             ),
-            child: Icon(icon, size: 22),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: tt.titleMedium),
-              const SizedBox(height: 3),
-              Text(subtitle, style: tt.bodyMedium),
-            ]),
-          ),
-        ]),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: tt.titleMedium),
+                  const SizedBox(height: 3),
+                  Text(subtitle, style: tt.bodyMedium),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -319,17 +324,22 @@ class _SwitchRow extends StatelessWidget {
       semanticLabel: title,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: BigaSpace.gutter, vertical: 12),
-        child: Row(children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: tt.titleMedium),
-              const SizedBox(height: 3),
-              Text(subtitle, style: tt.bodyMedium!.copyWith(height: 1.4)),
-            ]),
-          ),
-          const SizedBox(width: 12),
-          Switch(value: value, onChanged: onChanged),
-        ]),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: tt.titleMedium),
+                  const SizedBox(height: 3),
+                  Text(subtitle, style: tt.bodyMedium!.copyWith(height: 1.4)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Switch(value: value, onChanged: onChanged),
+          ],
+        ),
       ),
     );
   }
@@ -352,26 +362,31 @@ class _Choice extends ConsumerWidget {
       semanticLabel: title,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: BigaSpace.gutter, vertical: 12),
-        child: Row(children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: tt.titleMedium),
-              const SizedBox(height: 3),
-              Text(subtitle, style: tt.bodyMedium),
-            ]),
-          ),
-          AnimatedContainer(
-            duration: Motion.d(context, 220),
-            width: 26,
-            height: 26,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: selected ? accent : Colors.transparent,
-              border: Border.all(color: selected ? accent : BigaColors.textFaint, width: 2),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: tt.titleMedium),
+                  const SizedBox(height: 3),
+                  Text(subtitle, style: tt.bodyMedium),
+                ],
+              ),
             ),
-            child: selected ? Icon(Icons.check_rounded, size: 16, color: BigaColors.background) : null,
-          ),
-        ]),
+            AnimatedContainer(
+              duration: Motion.d(context, 220),
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: selected ? accent : Colors.transparent,
+                border: Border.all(color: selected ? accent : BigaColors.textFaint, width: 2),
+              ),
+              child: selected ? Icon(Icons.check_rounded, size: 16, color: BigaColors.background) : null,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -398,17 +413,21 @@ class _Segmented<T> extends ConsumerWidget {
     final tt = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(BigaSpace.gutter, 14, BigaSpace.gutter, 10),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: tt.titleMedium),
-        if (caption != null) ...[
-          const SizedBox(height: 3),
-          Text(caption!, style: tt.bodyMedium),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: tt.titleMedium),
+          if (caption != null) ...[const SizedBox(height: 3), Text(caption!, style: tt.bodyMedium)],
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final v in values) PillChip(label: label(v), selected: v == selected, onTap: () => onSelect(v)),
+            ],
+          ),
         ],
-        const SizedBox(height: 14),
-        Wrap(spacing: 10, runSpacing: 10, children: [
-          for (final v in values) PillChip(label: label(v), selected: v == selected, onTap: () => onSelect(v)),
-        ]),
-      ]),
+      ),
     );
   }
 }

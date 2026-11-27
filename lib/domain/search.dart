@@ -11,11 +11,8 @@ class SearchResults {
   static const empty = SearchResults([], [], []);
 }
 
-String normalize(String s) => s
-    .toLowerCase()
-    .replaceAll(RegExp(r"[^\p{L}\p{N}\s]", unicode: true), ' ')
-    .replaceAll(RegExp(r'\s+'), ' ')
-    .trim();
+String normalize(String s) =>
+    s.toLowerCase().replaceAll(RegExp(r"[^\p{L}\p{N}\s]", unicode: true), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
 
 /// Scores: prefix match beats word-prefix match beats substring match.
 int _score(String haystack, String needle) {

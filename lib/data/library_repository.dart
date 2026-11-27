@@ -25,14 +25,9 @@ Song songFromRow(Map<dynamic, dynamic> r) {
   final rawArtist = r['artist'] as String?;
   final hasArtist = !isUnknownTag(rawArtist);
   // MediaStore falls back to the file name when a file has no title tag.
-  final titleLooksLikeFile = rawTitle == null ||
-      rawTitle.isEmpty ||
-      rawTitle.contains('_') ||
-      displayName.startsWith(rawTitle);
-  final cleaned = cleanTitle(
-    titleLooksLikeFile ? displayName : rawTitle,
-    hasArtistTag: hasArtist,
-  );
+  final titleLooksLikeFile =
+      rawTitle == null || rawTitle.isEmpty || rawTitle.contains('_') || displayName.startsWith(rawTitle);
+  final cleaned = cleanTitle(titleLooksLikeFile ? displayName : rawTitle, hasArtistTag: hasArtist);
   final rawAlbum = (r['album'] as String?)?.trim();
   final album = isUnknownTag(rawAlbum) ? Song.unknownAlbum : rawAlbum!;
   return Song(
@@ -53,7 +48,8 @@ Song songFromRow(Map<dynamic, dynamic> r) {
 }
 
 class LibraryRepository {
-  LibraryRepository({MediaStoreBridge media = const MediaStoreBridge()}) : _media = media; // ignore: prefer_initializing_formals
+  LibraryRepository({MediaStoreBridge media = const MediaStoreBridge()})
+    : _media = media; // ignore: prefer_initializing_formals
 
   final MediaStoreBridge _media;
 
@@ -67,8 +63,7 @@ class LibraryRepository {
 
   bool get hasScanned => Boxes.get(Boxes.library).get('scanned') == true;
 
-  Set<String> hiddenIds() =>
-      Set<String>.from(Boxes.get(Boxes.library).get('hidden') as List? ?? const []);
+  Set<String> hiddenIds() => Set<String>.from(Boxes.get(Boxes.library).get('hidden') as List? ?? const []);
 
   Future<void> hide(Iterable<String> ids) async {
     final box = Boxes.get(Boxes.library);
@@ -91,12 +86,12 @@ class LibraryRepository {
     }
     final imported = [
       for (final s in _imported())
-        if (s.path != null && File(s.path!).existsSync()) s
+        if (s.path != null && File(s.path!).existsSync()) s,
     ];
     final hidden = hiddenIds();
     final all = [
       for (final s in [...device, ...imported])
-        if (!hidden.contains(s.id)) s
+        if (!hidden.contains(s.id)) s,
     ];
     await _save(all, imported);
     return all;
@@ -142,25 +137,28 @@ class LibraryRepository {
         hasArtistTag: hasArtist,
       );
       final album = tags['album'] as String?;
-      added.add(Song(
-        id: id,
-        uri: Uri.file(dest.path).toString(),
-        title: cleaned.title,
-        artist: hasArtist ? rawArtist!.trim() : (cleaned.artist ?? Song.unknownArtist),
-        album: isUnknownTag(album) ? Song.unknownAlbum : album!.trim(),
-        albumId: '',
-        durationMs: (tags['durationMs'] as num?)?.toInt() ?? 0,
-        dateAddedMs: DateTime.now().millisecondsSinceEpoch,
-        trackNumber: ((tags['track'] as num?)?.toInt() ?? 0) % 1000,
-        year: (tags['year'] as num?)?.toInt() ?? 0,
-        path: dest.path,
-        source: SongSource.imported,
-        genre: cleanGenre(tags['genre'] as String?),
-      ));
+      added.add(
+        Song(
+          id: id,
+          uri: Uri.file(dest.path).toString(),
+          title: cleaned.title,
+          artist: hasArtist ? rawArtist!.trim() : (cleaned.artist ?? Song.unknownArtist),
+          album: isUnknownTag(album) ? Song.unknownAlbum : album!.trim(),
+          albumId: '',
+          durationMs: (tags['durationMs'] as num?)?.toInt() ?? 0,
+          dateAddedMs: DateTime.now().millisecondsSinceEpoch,
+          trackNumber: ((tags['track'] as num?)?.toInt() ?? 0) % 1000,
+          year: (tags['year'] as num?)?.toInt() ?? 0,
+          path: dest.path,
+          source: SongSource.imported,
+          genre: cleanGenre(tags['genre'] as String?),
+        ),
+      );
     }
     if (added.isNotEmpty) {
-      await Boxes.get(Boxes.library)
-          .put('imported', [for (final s in [...existing, ...added]) s.toMap()]);
+      await Boxes.get(Boxes.library).put('imported', [
+        for (final s in [...existing, ...added]) s.toMap(),
+      ]);
     }
     return added;
   }
@@ -168,7 +166,10 @@ class LibraryRepository {
   /// Deletes an imported file's private copy. Device files are never touched.
   Future<void> removeImported(Song song) async {
     if (song.source != SongSource.imported) return;
-    final rest = [for (final s in _imported()) if (s.id != song.id) s];
+    final rest = [
+      for (final s in _imported())
+        if (s.id != song.id) s,
+    ];
     await Boxes.get(Boxes.library).put('imported', [for (final s in rest) s.toMap()]);
     final p = song.path;
     if (p != null) {

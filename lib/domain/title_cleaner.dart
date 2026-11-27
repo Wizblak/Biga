@@ -32,10 +32,7 @@ String _stripExtension(String name) {
 }
 
 String _tidy(String s) {
-  var out = s
-      .replaceAll(RegExp(r'[_]+'), ' ')
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim();
+  var out = s.replaceAll(RegExp(r'[_]+'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
   // Remove bracketed noise such as (Official Video) or [Lyrics].
   out = out.replaceAllMapped(RegExp(r'[\(\[]([^\)\]]*)[\)\]]'), (m) {
     final inner = m.group(1)!.toLowerCase().trim();
@@ -58,14 +55,20 @@ String _tidy(String s) {
   out = out.replaceAll(RegExp(r'[\s\-–—:|]+$'), '').replaceAll(RegExp(r'^[\s\-–—:|]+'), '');
   // Restore apostrophes lost to underscores: "Can t" -> "Can't", "It s" -> "It's".
   out = out.replaceAllMapped(
-      RegExp(r"\b(can|don|won|isn|ain|aren|didn|doesn|couldn|wouldn|shouldn|wasn|weren|haven|hasn)\s+t\b",
-          caseSensitive: false),
-      (m) => "${m.group(1)}'t");
+    RegExp(
+      r"\b(can|don|won|isn|ain|aren|didn|doesn|couldn|wouldn|shouldn|wasn|weren|haven|hasn)\s+t\b",
+      caseSensitive: false,
+    ),
+    (m) => "${m.group(1)}'t",
+  );
   out = out.replaceAllMapped(
-      RegExp(r"\b(it|that|what|there|he|she|let|who|where)\s+s\b", caseSensitive: false),
-      (m) => "${m.group(1)}'s");
+    RegExp(r"\b(it|that|what|there|he|she|let|who|where)\s+s\b", caseSensitive: false),
+    (m) => "${m.group(1)}'s",
+  );
   out = out.replaceAllMapped(
-      RegExp(r"\b(i)\s+(m|ll|ve|d)\b", caseSensitive: false), (m) => "${m.group(1)}'${m.group(2)}");
+    RegExp(r"\b(i)\s+(m|ll|ve|d)\b", caseSensitive: false),
+    (m) => "${m.group(1)}'${m.group(2)}",
+  );
   return out.replaceAll(RegExp(r'\s+'), ' ').trim();
 }
 
@@ -94,16 +97,86 @@ bool isUnknownTag(String? value) {
 
 /// ID3v1 genre numbers, still found in many MP3s as "(17)" or "17".
 const _id3Genres = [
-  'Blues', 'Classic Rock', 'Country', 'Dance', 'Disco', 'Funk', 'Grunge', 'Hip-Hop', 'Jazz', 'Metal',
-  'New Age', 'Oldies', 'Other', 'Pop', 'R&B', 'Rap', 'Reggae', 'Rock', 'Techno', 'Industrial',
-  'Alternative', 'Ska', 'Death Metal', 'Pranks', 'Soundtrack', 'Euro-Techno', 'Ambient', 'Trip-Hop',
-  'Vocal', 'Jazz+Funk', 'Fusion', 'Trance', 'Classical', 'Instrumental', 'Acid', 'House', 'Game',
-  'Sound Clip', 'Gospel', 'Noise', 'Alternative Rock', 'Bass', 'Soul', 'Punk', 'Space', 'Meditative',
-  'Instrumental Pop', 'Instrumental Rock', 'Ethnic', 'Gothic', 'Darkwave', 'Techno-Industrial',
-  'Electronic', 'Pop-Folk', 'Eurodance', 'Dream', 'Southern Rock', 'Comedy', 'Cult', 'Gangsta',
-  'Top 40', 'Christian Rap', 'Pop/Funk', 'Jungle', 'Native American', 'Cabaret', 'New Wave',
-  'Psychedelic', 'Rave', 'Showtunes', 'Trailer', 'Lo-Fi', 'Tribal', 'Acid Punk', 'Acid Jazz', 'Polka',
-  'Retro', 'Musical', 'Rock & Roll', 'Hard Rock',
+  'Blues',
+  'Classic Rock',
+  'Country',
+  'Dance',
+  'Disco',
+  'Funk',
+  'Grunge',
+  'Hip-Hop',
+  'Jazz',
+  'Metal',
+  'New Age',
+  'Oldies',
+  'Other',
+  'Pop',
+  'R&B',
+  'Rap',
+  'Reggae',
+  'Rock',
+  'Techno',
+  'Industrial',
+  'Alternative',
+  'Ska',
+  'Death Metal',
+  'Pranks',
+  'Soundtrack',
+  'Euro-Techno',
+  'Ambient',
+  'Trip-Hop',
+  'Vocal',
+  'Jazz+Funk',
+  'Fusion',
+  'Trance',
+  'Classical',
+  'Instrumental',
+  'Acid',
+  'House',
+  'Game',
+  'Sound Clip',
+  'Gospel',
+  'Noise',
+  'Alternative Rock',
+  'Bass',
+  'Soul',
+  'Punk',
+  'Space',
+  'Meditative',
+  'Instrumental Pop',
+  'Instrumental Rock',
+  'Ethnic',
+  'Gothic',
+  'Darkwave',
+  'Techno-Industrial',
+  'Electronic',
+  'Pop-Folk',
+  'Eurodance',
+  'Dream',
+  'Southern Rock',
+  'Comedy',
+  'Cult',
+  'Gangsta',
+  'Top 40',
+  'Christian Rap',
+  'Pop/Funk',
+  'Jungle',
+  'Native American',
+  'Cabaret',
+  'New Wave',
+  'Psychedelic',
+  'Rave',
+  'Showtunes',
+  'Trailer',
+  'Lo-Fi',
+  'Tribal',
+  'Acid Punk',
+  'Acid Jazz',
+  'Polka',
+  'Retro',
+  'Musical',
+  'Rock & Roll',
+  'Hard Rock',
 ];
 
 /// Cleans a genre tag: maps ID3 numbers, keeps the first of several genres,

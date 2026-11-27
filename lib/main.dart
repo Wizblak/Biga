@@ -42,10 +42,9 @@ Future<void> main() async {
         },
       ),
     );
-    container = ProviderContainer(overrides: [
-      audioHandlerProvider.overrideWithValue(handler),
-      artworkServiceProvider.overrideWithValue(artwork),
-    ]);
+    container = ProviderContainer(
+      overrides: [audioHandlerProvider.overrideWithValue(handler), artworkServiceProvider.overrideWithValue(artwork)],
+    );
     handler.onSongStarted = (song) => container.read(collectionsProvider.notifier).recordPlay(song.id);
     handler.browseIndex = () => container.read(libraryIndexProvider);
     handler.browseCollections = () => container.read(collectionsProvider);

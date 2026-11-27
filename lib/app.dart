@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/motion.dart';
+import 'core/text_scale.dart';
 import 'core/theme.dart';
 import 'data/settings.dart';
 import 'state/providers.dart';
@@ -48,34 +49,45 @@ class _BigaAppState extends ConsumerState<BigaApp> {
         _rebuildAll(_rootKey.currentContext);
       });
     }
-    return DynamicColorBuilder(builder: (lightDynamic, darkDynamic) {
-      final seed = darkDynamic?.primary ?? lightDynamic?.primary;
-      if (seed != ref.read(materialYouSeedProvider)) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(materialYouSeedProvider.notifier).set(seed));
-      }
-      final theme = buildBigaTheme(
-        accent: accent,
-        amoled: settings.amoled,
-        textScale: settings.textSize.scale,
-        brightness: brightness,
-      );
-      return Motion(
-        level: settings.motion,
-        child: AnimatedTheme(
-          data: theme,
-          duration: const Duration(milliseconds: 500),
-          child: MaterialApp(
-            title: 'Biga',
-            navigatorKey: _rootKey,
-            debugShowCheckedModeBanner: false,
-            theme: theme,
-            darkTheme: theme,
-            themeMode: brightness == Brightness.light ? ThemeMode.light : ThemeMode.dark,
-            home: const Shell(),
+    return DynamicColorBuilder(
+      builder: (lightDynamic, darkDynamic) {
+        final seed = darkDynamic?.primary ?? lightDynamic?.primary;
+        if (seed != ref.read(materialYouSeedProvider)) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(materialYouSeedProvider.notifier).set(seed));
+        }
+        final theme = buildBigaTheme(
+          accent: accent,
+          amoled: settings.amoled,
+          textScale: settings.textSize.scale,
+          brightness: brightness,
+        );
+        return Motion(
+          level: settings.motion,
+          child: AnimatedTheme(
+            data: theme,
+            duration: const Duration(milliseconds: 500),
+            child: MaterialApp(
+              title: 'Biga',
+              navigatorKey: _rootKey,
+              debugShowCheckedModeBanner: false,
+              theme: theme,
+              darkTheme: theme,
+              themeMode: brightness == Brightness.light ? ThemeMode.light : ThemeMode.dark,
+              home: const Shell(),
+              // Follow the phone's font size, but let big headings grow less than
+              // body text so 200% stays readable without breaking layouts.
+              builder: (context, child) {
+                final mq = MediaQuery.of(context);
+                return MediaQuery(
+                  data: mq.copyWith(textScaler: BigaTextScaler.from(mq.textScaler)),
+                  child: child!,
+                );
+              },
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 }
 

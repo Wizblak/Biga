@@ -90,7 +90,9 @@ void main() {
     });
 
     test('handles 10,000 songs quickly', () {
-      final big = [for (var i = 0; i < 10000; i++) song('$i', 'Song $i', artist: 'Artist ${i % 300}', album: 'Album ${i % 800}')];
+      final big = [
+        for (var i = 0; i < 10000; i++) song('$i', 'Song $i', artist: 'Artist ${i % 300}', album: 'Album ${i % 800}'),
+      ];
       final sw = Stopwatch()..start();
       final idx = LibraryIndex(big);
       final r = search(idx, 'song 99');
@@ -125,17 +127,17 @@ void main() {
 
   group('genres and folders', () {
     Song at(String id, String path, {String genre = ''}) => Song(
-          id: id,
-          uri: 'content://x/$id',
-          title: 'T$id',
-          artist: 'A',
-          album: 'B',
-          albumId: 'B',
-          durationMs: 1000,
-          dateAddedMs: 0,
-          path: path,
-          genre: genre,
-        );
+      id: id,
+      uri: 'content://x/$id',
+      title: 'T$id',
+      artist: 'A',
+      album: 'B',
+      albumId: 'B',
+      durationMs: 1000,
+      dateAddedMs: 0,
+      path: path,
+      genre: genre,
+    );
     final index = LibraryIndex([
       at('1', '/storage/emulated/0/Music/Afro/a.mp3', genre: 'Afrobeats'),
       at('2', '/storage/emulated/0/Music/Afro/b.mp3', genre: 'Afrobeats'),

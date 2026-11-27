@@ -11,13 +11,7 @@ import '../../state/providers.dart';
 /// Album art with Biga's signature fallback: a warm gold gradient, fine
 /// orbit lines and a waveform mark. Fades the real art in when it arrives.
 class Artwork extends ConsumerStatefulWidget {
-  const Artwork({
-    super.key,
-    required this.song,
-    this.radius = BigaRadii.tile,
-    this.size,
-    this.iconScale = 0.22,
-  });
+  const Artwork({super.key, required this.song, this.radius = BigaRadii.tile, this.size, this.iconScale = 0.22});
 
   final Song? song;
   final double radius;
@@ -71,21 +65,24 @@ class _ArtworkState extends ConsumerState<Artwork> {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     Widget child = placeholder;
     if (_bytes != null) {
-      child = Stack(fit: StackFit.expand, children: [
-        placeholder,
-        Image.memory(
-          _bytes!,
-          fit: BoxFit.cover,
-          gaplessPlayback: true,
-          cacheWidth: widget.size == null ? null : (widget.size! * dpr).round(),
-          frameBuilder: (context, img, frame, sync) => AnimatedOpacity(
-            opacity: frame == null && !sync ? 0 : 1,
-            duration: const Duration(milliseconds: 280),
-            child: img,
+      child = Stack(
+        fit: StackFit.expand,
+        children: [
+          placeholder,
+          Image.memory(
+            _bytes!,
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            cacheWidth: widget.size == null ? null : (widget.size! * dpr).round(),
+            frameBuilder: (context, img, frame, sync) => AnimatedOpacity(
+              opacity: frame == null && !sync ? 0 : 1,
+              duration: const Duration(milliseconds: 280),
+              child: img,
+            ),
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
           ),
-          errorBuilder: (_, _, _) => const SizedBox.shrink(),
-        ),
-      ]);
+        ],
+      );
     }
     return ClipRRect(
       borderRadius: BorderRadius.circular(widget.radius),
@@ -101,25 +98,27 @@ class ArtworkPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      final side = c.biggest.shortestSide.isFinite ? c.biggest.shortestSide : 120.0;
-      return DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [BigaColors.goldLight, BigaColors.goldMid, BigaColors.goldDark],
-            stops: [0, 0.55, 1],
+    return LayoutBuilder(
+      builder: (context, c) {
+        final side = c.biggest.shortestSide.isFinite ? c.biggest.shortestSide : 120.0;
+        return DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [BigaColors.goldLight, BigaColors.goldMid, BigaColors.goldDark],
+              stops: [0, 0.55, 1],
+            ),
           ),
-        ),
-        child: CustomPaint(
-          painter: _OrbitPainter(seed),
-          child: Center(
-            child: WaveMark(size: side * iconScale, color: BigaColors.text.withValues(alpha: 0.82)),
+          child: CustomPaint(
+            painter: _OrbitPainter(seed),
+            child: Center(
+              child: WaveMark(size: side * iconScale, color: BigaColors.text.withValues(alpha: 0.82)),
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 }
 
@@ -153,8 +152,7 @@ class WaveMark extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) =>
-      CustomPaint(size: Size.square(size), painter: _WavePainter(color));
+  Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: _WavePainter(color));
 }
 
 class _WavePainter extends CustomPainter {

@@ -60,7 +60,7 @@ class ListeningStats {
       topArtists: rank([for (final e in artists.entries) Ranked(e.key, e.value)], 5),
       topAlbums: rank([
         for (final e in albums.entries)
-          if (index.albumsById[e.key] != null) Ranked(index.albumsById[e.key]!, e.value)
+          if (index.albumsById[e.key] != null) Ranked(index.albumsById[e.key]!, e.value),
       ], 5),
       topGenres: rank([for (final e in genres.entries) Ranked(e.key, e.value)], 5),
       libraryLength: index.songs.fold(Duration.zero, (d, s) => d + s.duration),

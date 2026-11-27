@@ -38,63 +38,80 @@ class _PlaybackSheet extends ConsumerWidget {
       top: false,
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Playback', style: tt.headlineMedium),
-          const SizedBox(height: 4),
-          Text('Speed and volume for everything you play.', style: tt.bodyMedium),
-          const SizedBox(height: 24),
-          Row(children: [
-            Expanded(child: Text('Speed', style: tt.titleMedium)),
-            Text(speedLabel(settings.speed), style: tt.titleMedium!.copyWith(color: accent)),
-          ]),
-          Slider(
-            value: settings.speed.clamp(0.5, 2.0),
-            min: 0.5,
-            max: 2.0,
-            divisions: 30,
-            activeColor: accent,
-            label: speedLabel(settings.speed),
-            onChanged: setSpeed,
-          ),
-          SizedBox(
-            height: 44,
-            child: ListView(scrollDirection: Axis.horizontal, children: [
-              for (final v in speedSteps) ...[
-                PillChip(label: speedLabel(v), selected: (settings.speed - v).abs() < 0.01, onTap: () => setSpeed(v)),
-                const SizedBox(width: 10),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Playback', style: tt.headlineMedium),
+            const SizedBox(height: 4),
+            Text('Speed and volume for everything you play.', style: tt.bodyMedium),
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                Expanded(child: Text('Speed', style: tt.titleMedium)),
+                Text(speedLabel(settings.speed), style: tt.titleMedium!.copyWith(color: accent)),
               ],
-            ]),
-          ),
-          const SizedBox(height: 28),
-          Row(children: [
-            Expanded(child: Text('Volume', style: tt.titleMedium)),
-            Text('${(settings.volume * 100).round()}%', style: tt.titleMedium!.copyWith(color: accent)),
-          ]),
-          Row(children: [
-            Icon(Icons.volume_mute_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant),
-            Expanded(
-              child: Slider(
-                value: settings.volume.clamp(0, 1),
-                activeColor: accent,
-                onChanged: (v) {
-                  ref.read(settingsProvider.notifier).update((s) => s.copyWith(volume: v));
-                  unawaited(handler.setUserVolume(v));
-                },
+            ),
+            Slider(
+              value: settings.speed.clamp(0.5, 2.0),
+              min: 0.5,
+              max: 2.0,
+              divisions: 30,
+              activeColor: accent,
+              label: speedLabel(settings.speed),
+              onChanged: setSpeed,
+            ),
+            SizedBox(
+              height: 44,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  for (final v in speedSteps) ...[
+                    PillChip(
+                      label: speedLabel(v),
+                      selected: (settings.speed - v).abs() < 0.01,
+                      onTap: () => setSpeed(v),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
+                ],
               ),
             ),
-            Icon(Icons.volume_up_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant),
-          ]),
-          Text("Works on top of your phone's volume buttons.", style: tt.bodySmall),
-          const SizedBox(height: 20),
-          SheetAction(
-            icon: Icons.graphic_eq_rounded,
-            label: 'Equalizer and bass boost',
-            onTap: () {
-              Navigator.of(context).pop();
-              showEqualizer(context);
-            },
-          ),
-        ]),
+            const SizedBox(height: 28),
+            Row(
+              children: [
+                Expanded(child: Text('Volume', style: tt.titleMedium)),
+                Text('${(settings.volume * 100).round()}%', style: tt.titleMedium!.copyWith(color: accent)),
+              ],
+            ),
+            Row(
+              children: [
+                Icon(Icons.volume_mute_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                Expanded(
+                  child: Slider(
+                    value: settings.volume.clamp(0, 1),
+                    activeColor: accent,
+                    onChanged: (v) {
+                      ref.read(settingsProvider.notifier).update((s) => s.copyWith(volume: v));
+                      unawaited(handler.setUserVolume(v));
+                    },
+                  ),
+                ),
+                Icon(Icons.volume_up_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant),
+              ],
+            ),
+            Text("Works on top of your phone's volume buttons.", style: tt.bodySmall),
+            const SizedBox(height: 20),
+            SheetAction(
+              icon: Icons.graphic_eq_rounded,
+              label: 'Equalizer and bass boost',
+              onTap: () {
+                Navigator.of(context).pop();
+                showEqualizer(context);
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

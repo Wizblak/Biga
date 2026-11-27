@@ -31,10 +31,30 @@ const _albums = [
 ];
 
 const _titles = [
-  'Slow Morning', 'Paper Planes Over Accra', 'Hold the Light', 'Waves Remember', 'Late Train',
-  'Sweet Like Mango', 'Coastline', 'All the Stars Tonight', 'Mother Tongue', 'Small Victories',
-  'City in the Rain', 'Halfway Home', 'Dance It Off', 'Lanterns', 'Second Wind', 'Afterglow',
-  'Blue Hour', 'Palm Wine', 'Run With Me', 'Quiet Fire', 'Harbour', 'Sundown Radio', 'Gold Dust', 'Echoes',
+  'Slow Morning',
+  'Paper Planes Over Accra',
+  'Hold the Light',
+  'Waves Remember',
+  'Late Train',
+  'Sweet Like Mango',
+  'Coastline',
+  'All the Stars Tonight',
+  'Mother Tongue',
+  'Small Victories',
+  'City in the Rain',
+  'Halfway Home',
+  'Dance It Off',
+  'Lanterns',
+  'Second Wind',
+  'Afterglow',
+  'Blue Hour',
+  'Palm Wine',
+  'Run With Me',
+  'Quiet Fire',
+  'Harbour',
+  'Sundown Radio',
+  'Gold Dust',
+  'Echoes',
 ];
 
 const _genres = ['Afrobeats', 'Highlife', 'R&B', 'Afro-soul', 'Indie Pop', 'Afrobeats', 'Jazz', 'R&B'];
@@ -43,21 +63,23 @@ List<Song> sampleSongs() {
   final out = <Song>[];
   for (var i = 0; i < _titles.length; i++) {
     final a = _albums[i % _albums.length];
-    out.add(Song(
-      id: 'ms:${i + 1}',
-      uri: 'content://media/external/audio/media/${i + 1}',
-      title: _titles[i],
-      artist: a.$2,
-      album: a.$1,
-      albumId: '${a.$3 + 100}',
-      durationMs: 150000 + (i * 17311) % 120000,
-      dateAddedMs: 1764000000000 - i * 86400000,
-      trackNumber: i ~/ _albums.length + 1,
-      year: 2024 + i % 3,
-      path: '/storage/emulated/0/Music/${a.$1}/${_titles[i]}.mp3',
-      mimeType: 'audio/mpeg',
-      genre: _genres[i % _genres.length],
-    ));
+    out.add(
+      Song(
+        id: 'ms:${i + 1}',
+        uri: 'content://media/external/audio/media/${i + 1}',
+        title: _titles[i],
+        artist: a.$2,
+        album: a.$1,
+        albumId: '${a.$3 + 100}',
+        durationMs: 150000 + (i * 17311) % 120000,
+        dateAddedMs: 1764000000000 - i * 86400000,
+        trackNumber: i ~/ _albums.length + 1,
+        year: 2024 + i % 3,
+        path: '/storage/emulated/0/Music/${a.$1}/${_titles[i]}.mp3',
+        mimeType: 'audio/mpeg',
+        genre: _genres[i % _genres.length],
+      ),
+    );
   }
   return out;
 }
@@ -66,8 +88,7 @@ Future<void> loadFonts() async {
   final manrope = FontLoader('Manrope')..addFont(rootBundle.load('assets/fonts/Manrope.ttf'));
   await manrope.load();
   final iconFile = File('/opt/fl/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-  final icons = FontLoader('MaterialIcons')
-    ..addFont(Future.value(ByteData.sublistView(iconFile.readAsBytesSync())));
+  final icons = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.sublistView(iconFile.readAsBytesSync())));
   await icons.load();
 }
 
@@ -124,8 +145,18 @@ void main() {
     await Boxes.get(Boxes.collections).put('collections', {
       'favorites': ['ms:2', 'ms:6', 'ms:9', 'ms:16', 'ms:18'],
       'playlists': [
-        {'id': 'pl_1', 'name': 'Sunday Drive', 'songIds': ['ms:1', 'ms:7', 'ms:12', 'ms:20'], 'createdMs': 1},
-        {'id': 'pl_2', 'name': 'Late Night Study', 'songIds': ['ms:4', 'ms:11', 'ms:17'], 'createdMs': 2},
+        {
+          'id': 'pl_1',
+          'name': 'Sunday Drive',
+          'songIds': ['ms:1', 'ms:7', 'ms:12', 'ms:20'],
+          'createdMs': 1,
+        },
+        {
+          'id': 'pl_2',
+          'name': 'Late Night Study',
+          'songIds': ['ms:4', 'ms:11', 'ms:17'],
+          'createdMs': 2,
+        },
       ],
       'playCounts': {'ms:2': 14, 'ms:6': 11, 'ms:9': 9, 'ms:16': 7, 'ms:3': 5, 'ms:12': 4, 'ms:18': 3, 'ms:5': 2},
       'lastPlayed': {'ms:2': 9, 'ms:9': 8, 'ms:16': 7, 'ms:6': 6, 'ms:3': 5, 'ms:12': 4},
@@ -143,7 +174,7 @@ void main() {
           'Paper planes, paper planes',
           'Carry me home before the rain',
         ].indexed)
-          [i * 4000, l]
+          [i * 4000, l],
       ],
     });
   });
@@ -151,13 +182,14 @@ void main() {
   Future<ProviderContainer> boot(WidgetTester tester, {AppearanceMode mode = AppearanceMode.dark}) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.625;
-    await tester.runAsync(() => Boxes.get(Boxes.settings).put('settings', const Settings().copyWith(appearance: mode).toMap()));
+    await tester.runAsync(
+      () => Boxes.get(Boxes.settings).put('settings', const Settings().copyWith(appearance: mode).toMap()),
+    );
     final artwork = ArtworkService();
     handler = BigaAudioHandler(artwork: artwork);
-    final container = ProviderContainer(overrides: [
-      audioHandlerProvider.overrideWithValue(handler),
-      artworkServiceProvider.overrideWithValue(artwork),
-    ]);
+    final container = ProviderContainer(
+      overrides: [audioHandlerProvider.overrideWithValue(handler), artworkServiceProvider.overrideWithValue(artwork)],
+    );
     // Pretend a song is loaded so the mini player shows.
     handler.songs.add(songs.sublist(0, 12));
     handler.currentIndex.add(1);

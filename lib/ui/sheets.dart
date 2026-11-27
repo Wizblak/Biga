@@ -31,13 +31,15 @@ class SheetAction extends StatelessWidget {
       semanticLabel: label,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 15),
-        child: Row(children: [
-          Icon(icon, size: 24, color: color ?? BigaColors.text),
-          const SizedBox(width: 20),
-          Expanded(
-            child: Text(label, style: Theme.of(context).textTheme.bodyLarge!.copyWith(color: color)),
-          ),
-        ]),
+        child: Row(
+          children: [
+            Icon(icon, size: 24, color: color ?? BigaColors.text),
+            const SizedBox(width: 20),
+            Expanded(
+              child: Text(label, style: Theme.of(context).textTheme.bodyLarge!.copyWith(color: color)),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -76,117 +78,130 @@ class _SongOptions extends ConsumerWidget {
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(28, 0, 28, 16),
-            child: Row(children: [
-              Artwork(song: song, size: 64, radius: 16, iconScale: 0.4),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(song.title, style: tt.titleLarge, maxLines: 2, overflow: TextOverflow.ellipsis),
-                  const SizedBox(height: 4),
-                  Text('${song.artist}  ·  ${song.album}',
-                      style: tt.bodyMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
-                ]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(28, 0, 28, 16),
+              child: Row(
+                children: [
+                  Artwork(song: song, size: 64, radius: 16, iconScale: 0.4),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(song.title, style: tt.titleLarge, maxLines: 2, overflow: TextOverflow.ellipsis),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${song.artist}  ·  ${song.album}',
+                          style: tt.bodyMedium,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ]),
-          ),
-          SheetAction(
-            icon: Icons.playlist_play_rounded,
-            label: 'Play next',
-            onTap: () {
-              close();
-              handler.playNext([song]);
-              showBigaSnack(hostContext, 'Playing next');
-            },
-          ),
-          SheetAction(
-            icon: Icons.queue_music_rounded,
-            label: 'Add to queue',
-            onTap: () {
-              close();
-              handler.addToQueue([song]);
-              showBigaSnack(hostContext, 'Added to queue');
-            },
-          ),
-          SheetAction(
-            icon: fav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-            label: fav ? 'Remove from favorites' : 'Add to favorites',
-            onTap: () {
-              ref.read(collectionsProvider.notifier).toggleFavorite(song.id);
-              close();
-            },
-          ),
-          SheetAction(
-            icon: Icons.playlist_add_rounded,
-            label: 'Add to a playlist',
-            onTap: () {
-              close();
-              showAddToPlaylist(hostContext, [song]);
-            },
-          ),
-          if (index.albumsById[LibraryIndex.albumKeyOf(song)] != null)
+            ),
             SheetAction(
-              icon: Icons.album_rounded,
-              label: 'Go to album',
+              icon: Icons.playlist_play_rounded,
+              label: 'Play next',
               onTap: () {
                 close();
-                openAlbum(hostContext, index.albumsById[LibraryIndex.albumKeyOf(song)]!);
+                handler.playNext([song]);
+                showBigaSnack(hostContext, 'Playing next');
               },
             ),
-          if (song.hasKnownArtist && index.artistsByName[song.artist] != null)
             SheetAction(
-              icon: Icons.person_rounded,
-              label: 'Go to artist',
+              icon: Icons.queue_music_rounded,
+              label: 'Add to queue',
               onTap: () {
                 close();
-                openArtist(hostContext, index.artistsByName[song.artist]!);
+                handler.addToQueue([song]);
+                showBigaSnack(hostContext, 'Added to queue');
               },
             ),
-          SheetAction(
-            icon: Icons.bookmarks_rounded,
-            label: 'Bookmarks',
-            onTap: () {
-              close();
-              showBookmarks(hostContext, song);
-            },
-          ),
-          SheetAction(
-            icon: Icons.info_outline_rounded,
-            label: 'Song details',
-            onTap: () {
-              close();
-              showSongDetails(hostContext, song);
-            },
-          ),
-          SheetAction(
-            icon: Icons.format_quote_rounded,
-            label: 'Import lyrics',
-            onTap: () {
-              close();
-              importLyricsFor(hostContext, ref, song);
-            },
-          ),
-          SheetAction(
-            icon: Icons.remove_circle_outline_rounded,
-            label: 'Remove from Biga',
-            color: BigaColors.danger,
-            onTap: () async {
-              close();
-              final ok = await confirmDialog(
-                hostContext,
-                title: 'Remove from Biga?',
-                message: song.source == SongSource.imported
-                    ? 'Biga will delete its copy of this imported file.'
-                    : 'The song stays on your phone. You can bring it back from Settings.',
-                confirm: 'Remove',
-              );
-              if (ok) await ref.read(libraryProvider.notifier).remove([song]);
-            },
-          ),
-          const SizedBox(height: 12),
-        ]),
+            SheetAction(
+              icon: fav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+              label: fav ? 'Remove from favorites' : 'Add to favorites',
+              onTap: () {
+                ref.read(collectionsProvider.notifier).toggleFavorite(song.id);
+                close();
+              },
+            ),
+            SheetAction(
+              icon: Icons.playlist_add_rounded,
+              label: 'Add to a playlist',
+              onTap: () {
+                close();
+                showAddToPlaylist(hostContext, [song]);
+              },
+            ),
+            if (index.albumsById[LibraryIndex.albumKeyOf(song)] != null)
+              SheetAction(
+                icon: Icons.album_rounded,
+                label: 'Go to album',
+                onTap: () {
+                  close();
+                  openAlbum(hostContext, index.albumsById[LibraryIndex.albumKeyOf(song)]!);
+                },
+              ),
+            if (song.hasKnownArtist && index.artistsByName[song.artist] != null)
+              SheetAction(
+                icon: Icons.person_rounded,
+                label: 'Go to artist',
+                onTap: () {
+                  close();
+                  openArtist(hostContext, index.artistsByName[song.artist]!);
+                },
+              ),
+            SheetAction(
+              icon: Icons.bookmarks_rounded,
+              label: 'Bookmarks',
+              onTap: () {
+                close();
+                showBookmarks(hostContext, song);
+              },
+            ),
+            SheetAction(
+              icon: Icons.info_outline_rounded,
+              label: 'Song details',
+              onTap: () {
+                close();
+                showSongDetails(hostContext, song);
+              },
+            ),
+            SheetAction(
+              icon: Icons.format_quote_rounded,
+              label: 'Import lyrics',
+              onTap: () {
+                close();
+                importLyricsFor(hostContext, ref, song);
+              },
+            ),
+            SheetAction(
+              icon: Icons.remove_circle_outline_rounded,
+              label: 'Remove from Biga',
+              color: BigaColors.danger,
+              onTap: () async {
+                close();
+                final ok = await confirmDialog(
+                  hostContext,
+                  title: 'Remove from Biga?',
+                  message: song.source == SongSource.imported
+                      ? 'Biga will delete its copy of this imported file.'
+                      : 'The song stays on your phone. You can bring it back from Settings.',
+                  confirm: 'Remove',
+                );
+                if (ok) await ref.read(libraryProvider.notifier).remove([song]);
+              },
+            ),
+            const SizedBox(height: 12),
+          ],
+        ),
       ),
     );
   }
@@ -224,49 +239,66 @@ final lyricsForSongProvider = FutureProvider.family<LyricsResult, Song>((ref, so
 });
 
 Future<void> showAddToPlaylist(BuildContext context, List<Song> songs) {
-  return showBigaSheet(context, (ctx) => Consumer(builder: (ctx, ref, _) {
+  return showBigaSheet(
+    context,
+    (ctx) => Consumer(
+      builder: (ctx, ref, _) {
         final playlists = ref.watch(collectionsProvider.select((c) => c.playlists));
         final tt = Theme.of(ctx).textTheme;
         return SafeArea(
           top: false,
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(28, 0, 28, 12),
-              child: Text('Add to playlist', style: tt.headlineSmall),
-            ),
-            SheetAction(
-              icon: Icons.add_rounded,
-              label: 'Create a playlist',
-              onTap: () async {
-                Navigator.of(ctx).pop();
-                final name = await promptText(context, title: 'Name your mix', hint: 'Late-night drive');
-                if (name == null || name.trim().isEmpty) return;
-                ref.read(collectionsProvider.notifier).createPlaylist(name, songIds: [for (final s in songs) s.id]);
-                if (context.mounted) showBigaSnack(context, 'Added to $name');
-              },
-            ),
-            Flexible(
-              child: ListView(shrinkWrap: true, children: [
-                for (final p in playlists)
-                  SheetAction(
-                    icon: Icons.queue_music_rounded,
-                    label: p.name,
-                    onTap: () {
-                      ref.read(collectionsProvider.notifier).addToPlaylist(p.id, [for (final s in songs) s.id]);
-                      Navigator.of(ctx).pop();
-                      showBigaSnack(context, 'Added to ${p.name}');
-                    },
-                  ),
-              ]),
-            ),
-            const SizedBox(height: 12),
-          ]),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(28, 0, 28, 12),
+                child: Text('Add to playlist', style: tt.headlineSmall),
+              ),
+              SheetAction(
+                icon: Icons.add_rounded,
+                label: 'Create a playlist',
+                onTap: () async {
+                  Navigator.of(ctx).pop();
+                  final name = await promptText(context, title: 'Name your mix', hint: 'Late-night drive');
+                  if (name == null || name.trim().isEmpty) return;
+                  ref.read(collectionsProvider.notifier).createPlaylist(name, songIds: [for (final s in songs) s.id]);
+                  if (context.mounted) showBigaSnack(context, 'Added to $name');
+                },
+              ),
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    for (final p in playlists)
+                      SheetAction(
+                        icon: Icons.queue_music_rounded,
+                        label: p.name,
+                        onTap: () {
+                          ref.read(collectionsProvider.notifier).addToPlaylist(p.id, [for (final s in songs) s.id]);
+                          Navigator.of(ctx).pop();
+                          showBigaSnack(context, 'Added to ${p.name}');
+                        },
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+          ),
         );
-      }));
+      },
+    ),
+  );
 }
 
-Future<String?> promptText(BuildContext context,
-    {required String title, String? initial, String hint = '', String action = 'Save'}) {
+Future<String?> promptText(
+  BuildContext context, {
+  required String title,
+  String? initial,
+  String hint = '',
+  String action = 'Save',
+}) {
   final controller = TextEditingController(text: initial);
   return showDialog<String>(
     context: context,
@@ -289,8 +321,12 @@ Future<String?> promptText(BuildContext context,
   );
 }
 
-Future<bool> confirmDialog(BuildContext context,
-    {required String title, required String message, required String confirm}) async {
+Future<bool> confirmDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String confirm,
+}) async {
   final ok = await showDialog<bool>(
     context: context,
     useRootNavigator: true,

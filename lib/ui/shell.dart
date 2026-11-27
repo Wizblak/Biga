@@ -16,7 +16,7 @@ import 'widgets/mini_player.dart';
 /// Bottom space every tab leaves so content scrolls clear of the floating
 /// mini player and nav bar.
 double shellBottomPadding(BuildContext context, {required bool hasSong}) =>
-    kNavBarHeight + MediaQuery.paddingOf(context).bottom + (hasSong ? kMiniPlayerHeight : 0) + 16;
+    kNavBarHeight + MediaQuery.paddingOf(context).bottom + (hasSong ? miniPlayerHeight(context) + 6 : 0) + 16;
 
 /// Navigator holding the tabs and the pages opened from them.
 final shellNavigatorKey = GlobalKey<NavigatorState>();
@@ -69,12 +69,13 @@ class _ShellState extends ConsumerState<Shell> {
     final hasSong = ref.watch(currentSongProvider.select((s) => s != null));
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: (ref.watch(brightnessProvider) == Brightness.light ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light)
-          .copyWith(
-        statusBarColor: Colors.transparent,
-        systemNavigationBarColor: Colors.transparent,
-        systemNavigationBarContrastEnforced: false,
-      ),
+      value:
+          (ref.watch(brightnessProvider) == Brightness.light ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light)
+              .copyWith(
+                statusBarColor: Colors.transparent,
+                systemNavigationBarColor: Colors.transparent,
+                systemNavigationBarContrastEnforced: false,
+              ),
       child: NavigatorPopHandler(
         onPopWithResult: (_) {
           final nav = shellNavigatorKey.currentState;
@@ -88,30 +89,35 @@ class _ShellState extends ConsumerState<Shell> {
         },
         child: Scaffold(
           extendBody: true,
-          body: Stack(children: [
-            Positioned.fill(
-              child: Navigator(
-                key: shellNavigatorKey,
-                onGenerateRoute: (_) => PageRouteBuilder<void>(
-                  pageBuilder: (_, _, _) => _Tabs(index: index, controllers: _scrollTops),
-                  transitionDuration: Duration.zero,
+          body: Stack(
+            children: [
+              Positioned.fill(
+                child: Navigator(
+                  key: shellNavigatorKey,
+                  onGenerateRoute: (_) => PageRouteBuilder<void>(
+                    pageBuilder: (_, _, _) => _Tabs(index: index, controllers: _scrollTops),
+                    transitionDuration: Duration.zero,
+                  ),
                 ),
               ),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                AnimatedSize(
-                  duration: Motion.d(context, 320),
-                  curve: BigaCurves.emphasized,
-                  child: hasSong ? const MiniPlayer() : const SizedBox(width: double.infinity),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedSize(
+                      duration: Motion.d(context, 320),
+                      curve: BigaCurves.emphasized,
+                      child: hasSong ? const MiniPlayer() : const SizedBox(width: double.infinity),
+                    ),
+                    BigaBottomNav(index: index, onSelect: _select),
+                  ],
                 ),
-                BigaBottomNav(index: index, onSelect: _select),
-              ]),
-            ),
-          ]),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -172,8 +178,7 @@ class _FadeIndexedStackState extends State<_FadeIndexedStack> with SingleTickerP
       opacity: curved,
       child: AnimatedBuilder(
         animation: curved,
-        builder: (context, child) =>
-            Transform.translate(offset: Offset(0, (1 - curved.value) * 10), child: child),
+        builder: (context, child) => Transform.translate(offset: Offset(0, (1 - curved.value) * 10), child: child),
         child: IndexedStack(index: widget.index, children: widget.children),
       ),
     );

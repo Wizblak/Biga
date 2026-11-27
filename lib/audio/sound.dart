@@ -7,20 +7,20 @@ enum EqPreset { flat, bass, rock, pop, hipHop, afrobeats, jazz, classical, elect
 
 extension EqPresetX on EqPreset {
   String get label => switch (this) {
-        EqPreset.flat => 'Flat',
-        EqPreset.bass => 'Bass',
-        EqPreset.rock => 'Rock',
-        EqPreset.pop => 'Pop',
-        EqPreset.hipHop => 'Hip-hop',
-        EqPreset.afrobeats => 'Afrobeats',
-        EqPreset.jazz => 'Jazz',
-        EqPreset.classical => 'Classical',
-        EqPreset.electronic => 'Electronic',
-        EqPreset.acoustic => 'Acoustic',
-        EqPreset.vocal => 'Vocal',
-        EqPreset.warm => 'Warm',
-        EqPreset.bright => 'Bright',
-      };
+    EqPreset.flat => 'Flat',
+    EqPreset.bass => 'Bass',
+    EqPreset.rock => 'Rock',
+    EqPreset.pop => 'Pop',
+    EqPreset.hipHop => 'Hip-hop',
+    EqPreset.afrobeats => 'Afrobeats',
+    EqPreset.jazz => 'Jazz',
+    EqPreset.classical => 'Classical',
+    EqPreset.electronic => 'Electronic',
+    EqPreset.acoustic => 'Acoustic',
+    EqPreset.vocal => 'Vocal',
+    EqPreset.warm => 'Warm',
+    EqPreset.bright => 'Bright',
+  };
 }
 
 /// Reference frequencies (Hz) for the preset tables below.
@@ -60,8 +60,8 @@ double _curve(EqPreset preset, double hz) {
 
 /// Gain for each band (by index) for [preset], given band center frequencies.
 Map<int, double> presetGains(EqPreset preset, List<double> centers, double min, double max) => {
-      for (var i = 0; i < centers.length; i++) i: _curve(preset, centers[i]).clamp(min, max).toDouble(),
-    };
+  for (var i = 0; i < centers.length; i++) i: _curve(preset, centers[i]).clamp(min, max).toDouble(),
+};
 
 /// How much of the bass boost a band at [hz] receives: all of it up to
 /// 100 Hz, fading to none at 400 Hz.
@@ -84,16 +84,16 @@ Future<void> applySound(BigaAudioHandler handler, Settings s) async {
 
 /// Equalizer bands plus bass boost.
 Future<void> applyEqualizer(BigaAudioHandler handler, Settings s) => _guard(() async {
-      final on = s.eqEnabled || s.bassBoost > 0;
-      await handler.equalizer.setEnabled(on);
-      if (!on) return;
-      final p = await handler.equalizer.parameters;
-      for (final band in p.bands) {
-        final base = s.eqEnabled ? (s.eqGains[band.index] ?? 0) : 0.0;
-        final g = base + s.bassBoost * bassWeight(band.centerFrequency);
-        await band.setGain(g.clamp(p.minDecibels, p.maxDecibels).toDouble());
-      }
-    });
+  final on = s.eqEnabled || s.bassBoost > 0;
+  await handler.equalizer.setEnabled(on);
+  if (!on) return;
+  final p = await handler.equalizer.parameters;
+  for (final band in p.bands) {
+    final base = s.eqEnabled ? (s.eqGains[band.index] ?? 0) : 0.0;
+    final g = base + s.bassBoost * bassWeight(band.centerFrequency);
+    await band.setGain(g.clamp(p.minDecibels, p.maxDecibels).toDouble());
+  }
+});
 
 Future<void> _guard(Future<void> Function() f) async {
   try {

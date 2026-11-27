@@ -1,8 +1,7 @@
 import 'models.dart';
 
 final _timeTag = RegExp(r'\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]');
-final _metaTag = RegExp(r'^\[(ar|ti|al|by|offset|length|re|ve|au|#):(.*)\]\s*$',
-    caseSensitive: false);
+final _metaTag = RegExp(r'^\[(ar|ti|al|by|offset|length|re|ve|au|#):(.*)\]\s*$', caseSensitive: false);
 
 /// Parses LRC text. Lines may carry several time tags. Returns synced lyrics
 /// when at least one timed line exists, otherwise null.
@@ -43,9 +42,7 @@ Lyrics? parseLrc(String text, {String source = 'imported'}) {
 }
 
 Lyrics plainLyrics(String text, {String source = 'lrclib'}) => Lyrics(
-      kind: LyricsKind.plain,
-      source: source,
-      lines: [
-        for (final l in text.split(RegExp(r'\r?\n'))) LyricLine(Duration.zero, l.trim()),
-      ],
-    );
+  kind: LyricsKind.plain,
+  source: source,
+  lines: [for (final l in text.split(RegExp(r'\r?\n'))) LyricLine(Duration.zero, l.trim())],
+);

@@ -80,7 +80,9 @@ class PlaylistsScreen extends ConsumerWidget {
               );
             },
           ),
-        SliverToBoxAdapter(child: SizedBox(height: shellBottomPadding(context, hasSong: hasSong))),
+        SliverToBoxAdapter(
+          child: SizedBox(height: shellBottomPadding(context, hasSong: hasSong)),
+        ),
       ],
     );
   }
@@ -117,30 +119,35 @@ class _PlaylistRow extends ConsumerWidget {
       semanticLabel: title,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: BigaSpace.gutter - 4, vertical: 8),
-        child: Row(children: [
-          SizedBox(
-            width: 72,
-            height: 72,
-            child: cover != null
-                ? Artwork(song: cover, size: 72, radius: 20, iconScale: 0.36)
-                : Container(
-                    decoration: BoxDecoration(
-                      color: accentTint(accent, Theme.of(context).scaffoldBackgroundColor),
-                      borderRadius: BorderRadius.circular(20),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 72,
+              height: 72,
+              child: cover != null
+                  ? Artwork(song: cover, size: 72, radius: 20, iconScale: 0.36)
+                  : Container(
+                      decoration: BoxDecoration(
+                        color: accentTint(accent, Theme.of(context).scaffoldBackgroundColor),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Icon(icon, color: accent, size: 30),
                     ),
-                    child: Icon(icon, color: accent, size: 30),
-                  ),
-          ),
-          const SizedBox(width: 18),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleLarge),
-              const SizedBox(height: 4),
-              Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodyMedium),
-            ]),
-          ),
-          Icon(Icons.chevron_right_rounded, color: BigaColors.textFaint),
-        ]),
+            ),
+            const SizedBox(width: 18),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleLarge),
+                  const SizedBox(height: 4),
+                  Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodyMedium),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: BigaColors.textFaint),
+          ],
+        ),
       ),
     );
   }

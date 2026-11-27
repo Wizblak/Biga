@@ -58,8 +58,7 @@ class LyricsService {
     final text = utf8.decode(await file.readAsBytes(), allowMalformed: true);
     final parsed = parseLrc(text);
     if (parsed == null) {
-      throw const LyricsImportException(
-          'This file has no timed lyrics. Use lines like [00:12.50]Your lyric.');
+      throw const LyricsImportException('This file has no timed lyrics. Use lines like [00:12.50]Your lyric.');
     }
     await _store(songId, parsed);
     return parsed;
@@ -82,8 +81,7 @@ class LyricsService {
       var res = await _get(Uri.https(_host, '/api/get', params));
       if (res.statusCode == 404) {
         // Retry without album and duration, which are often slightly off.
-        res = await _get(Uri.https(_host, '/api/get',
-            {'track_name': song.title, 'artist_name': song.artist}));
+        res = await _get(Uri.https(_host, '/api/get', {'track_name': song.title, 'artist_name': song.artist}));
       }
       if (res.statusCode == 404) return const LyricsMissing(LyricsMissingReason.notFound);
       if (res.statusCode == 429 || res.statusCode >= 500) {

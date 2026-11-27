@@ -71,10 +71,10 @@ class LibraryState {
   final bool hasScanned;
 
   LibraryState copyWith({LibraryIndex? index, ScanStatus? status, bool? hasScanned}) => LibraryState(
-        index: index ?? this.index,
-        status: status ?? this.status,
-        hasScanned: hasScanned ?? this.hasScanned,
-      );
+    index: index ?? this.index,
+    status: status ?? this.status,
+    hasScanned: hasScanned ?? this.hasScanned,
+  );
 }
 
 class LibraryNotifier extends Notifier<LibraryState> {
@@ -115,8 +115,7 @@ class LibraryNotifier extends Notifier<LibraryState> {
   Future<int> importFiles(List<PlatformFile> files) async {
     final added = await _repo.importFiles(files);
     if (added.isNotEmpty) {
-      state = state.copyWith(
-          index: LibraryIndex([...state.index.songs, ...added]), hasScanned: true);
+      state = state.copyWith(index: LibraryIndex([...state.index.songs, ...added]), hasScanned: true);
     }
     return added.length;
   }
@@ -128,7 +127,10 @@ class LibraryNotifier extends Notifier<LibraryState> {
       await _repo.removeImported(s);
     }
     final ids = songs.map((s) => s.id).toSet();
-    _apply([for (final s in state.index.songs) if (!ids.contains(s.id)) s]);
+    _apply([
+      for (final s in state.index.songs)
+        if (!ids.contains(s.id)) s,
+    ]);
   }
 
   Future<void> restoreRemoved() async {
@@ -202,8 +204,7 @@ final collectionsProvider = NotifierProvider<CollectionsNotifier, Collections>(C
 // Playback streams
 
 final queueProvider = StreamProvider<List<Song>>((ref) => ref.watch(audioHandlerProvider).songs);
-final currentIndexProvider =
-    StreamProvider<int>((ref) => ref.watch(audioHandlerProvider).currentIndex);
+final currentIndexProvider = StreamProvider<int>((ref) => ref.watch(audioHandlerProvider).currentIndex);
 final currentSongProvider = Provider<Song?>((ref) {
   final q = ref.watch(queueProvider).value ?? const [];
   final i = ref.watch(currentIndexProvider).value ?? -1;
@@ -313,8 +314,7 @@ class SleepTimerNotifier extends Notifier<SleepTimerState> {
   }
 }
 
-final sleepTimerProvider =
-    NotifierProvider<SleepTimerNotifier, SleepTimerState>(SleepTimerNotifier.new);
+final sleepTimerProvider = NotifierProvider<SleepTimerNotifier, SleepTimerState>(SleepTimerNotifier.new);
 
 // ---------------------------------------------------------------------------
 // Resume points for long tracks (audiobooks, podcasts, mixes)
@@ -367,9 +367,11 @@ class SessionStore {
       ..add(handler.playing.listen(schedule))
       ..add(handler.shuffleOn.listen(schedule))
       ..add(handler.repeat.listen(schedule))
-      ..add(Stream<void>.periodic(const Duration(seconds: 10)).listen((_) {
-        if (handler.isPlaying) save();
-      }));
+      ..add(
+        Stream<void>.periodic(const Duration(seconds: 10)).listen((_) {
+          if (handler.isPlaying) save();
+        }),
+      );
   }
 
   Future<void> save() async {
@@ -398,8 +400,7 @@ class SessionStore {
       savedIndex.clamp(0, order.length - 1),
       Duration(milliseconds: (raw['positionMs'] as num?)?.toInt() ?? 0),
       shuffle: raw['shuffle'] == true,
-      repeatMode: RepeatSetting.values
-          .firstWhere((r) => r.name == raw['repeat'], orElse: () => RepeatSetting.off),
+      repeatMode: RepeatSetting.values.firstWhere((r) => r.name == raw['repeat'], orElse: () => RepeatSetting.off),
       original: original.isEmpty ? null : original,
     );
   }

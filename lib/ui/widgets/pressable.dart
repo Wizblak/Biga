@@ -96,9 +96,17 @@ class BigaIconButton extends StatelessWidget {
         onTap: onPressed,
         scale: 0.86,
         semanticLabel: tooltip,
-        child: Padding(
-          padding: EdgeInsets.all(padding),
-          child: Icon(icon, size: size, color: color ?? Theme.of(context).iconTheme.color),
+        // Never smaller than a 48dp touch target.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Align(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Padding(
+              padding: EdgeInsets.all(padding),
+              child: Icon(icon, size: size, color: color ?? Theme.of(context).iconTheme.color),
+            ),
+          ),
         ),
       ),
     );

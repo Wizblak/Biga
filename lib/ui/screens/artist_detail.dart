@@ -21,10 +21,14 @@ class ArtistDetailScreen extends ConsumerWidget {
     final hasSong = ref.watch(currentSongProvider.select((s) => s != null));
     if (artist == null) {
       return const Scaffold(
-        body: Column(children: [
-          BigaBackBar(),
-          Expanded(child: EmptyState(title: 'Not available', message: 'These tracks are no longer in your library.')),
-        ]),
+        body: Column(
+          children: [
+            BigaBackBar(),
+            Expanded(
+              child: EmptyState(title: 'Not available', message: 'These tracks are no longer in your library.'),
+            ),
+          ],
+        ),
       );
     }
     final handler = ref.read(audioHandlerProvider);
@@ -67,7 +71,7 @@ class ArtistDetailScreen extends ConsumerWidget {
             ),
           ),
           SliverFixedExtentList(
-            itemExtent: kSongTileHeight,
+            itemExtent: songTileHeight(context),
             delegate: SliverChildBuilderDelegate(
               (context, i) => SongTile(
                 song: artist.songs[i],
@@ -77,7 +81,9 @@ class ArtistDetailScreen extends ConsumerWidget {
               childCount: artist.songs.length,
             ),
           ),
-          SliverToBoxAdapter(child: SizedBox(height: shellBottomPadding(context, hasSong: hasSong))),
+          SliverToBoxAdapter(
+            child: SizedBox(height: shellBottomPadding(context, hasSong: hasSong)),
+          ),
         ],
       ),
     );

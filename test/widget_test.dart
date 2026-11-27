@@ -13,13 +13,17 @@ void main() {
         textScale: 1.1,
         brightness: light ? Brightness.light : Brightness.dark,
       );
-      await tester.pumpWidget(Motion(
-        level: MotionLevel.off,
-        child: MaterialApp(
-          theme: theme,
-          home: const Scaffold(body: EmptyState(title: 'Your library is quiet.', message: 'Add music to begin.')),
+      await tester.pumpWidget(
+        Motion(
+          level: MotionLevel.off,
+          child: MaterialApp(
+            theme: theme,
+            home: const Scaffold(
+              body: EmptyState(title: 'Your library is quiet.', message: 'Add music to begin.'),
+            ),
+          ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
       expect(find.text('Your library is quiet.'), findsOneWidget);
       expect(theme.scaffoldBackgroundColor, amoled ? const Color(0xFF000000) : BigaColors.background);

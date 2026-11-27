@@ -109,10 +109,7 @@ ThemeData buildBigaTheme({
   final surface = black ? const Color(0xFF111013) : BigaColors.surface;
   final raised = black ? const Color(0xFF1A191C) : BigaColors.surfaceRaised;
 
-  final scheme = ColorScheme.fromSeed(
-    seedColor: accent,
-    brightness: brightness,
-  ).copyWith(
+  final scheme = ColorScheme.fromSeed(seedColor: accent, brightness: brightness).copyWith(
     primary: accent,
     onPrimary: light ? Colors.white : BigaColors.background,
     secondary: accent,
@@ -129,17 +126,16 @@ ThemeData buildBigaTheme({
     error: BigaColors.danger,
   );
 
-  TextStyle t(double size, FontWeight w, {double ls = 0, double h = 1.25, Color? c}) =>
-      TextStyle(
-        fontFamily: kFontFamily,
-        fontSize: size * textScale,
-        fontWeight: w,
-        letterSpacing: ls,
-        height: h,
-        color: c ?? BigaColors.text,
-        // Manrope ships as a variable font; drive its weight axis directly.
-        fontVariations: [FontVariation.weight(w.value.toDouble())],
-      );
+  TextStyle t(double size, FontWeight w, {double ls = 0, double h = 1.25, Color? c}) => TextStyle(
+    fontFamily: kFontFamily,
+    fontSize: size * textScale,
+    fontWeight: w,
+    letterSpacing: ls,
+    height: h,
+    color: c ?? BigaColors.text,
+    // Manrope ships as a variable font; drive its weight axis directly.
+    fontVariations: [FontVariation.weight(w.value.toDouble())],
+  );
 
   final textTheme = TextTheme(
     displayLarge: t(64, FontWeight.w800, ls: -2.4, h: 1.0),
@@ -176,9 +172,7 @@ ThemeData buildBigaTheme({
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
       dragHandleColor: BigaColors.textFaint,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(BigaRadii.sheet)),
-      ),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(BigaRadii.sheet))),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: raised,
@@ -204,19 +198,16 @@ ThemeData buildBigaTheme({
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? (light ? Colors.white : BigaColors.background) : BigaColors.textMuted),
-      trackColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? accent : BigaColors.track),
+        (s) => s.contains(WidgetState.selected) ? (light ? Colors.white : BigaColors.background) : BigaColors.textMuted,
+      ),
+      trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? accent : BigaColors.track),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: surface,
       hintStyle: textTheme.bodyLarge!.copyWith(color: BigaColors.textFaint),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(BigaRadii.chip),
-        borderSide: BorderSide.none,
-      ),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(BigaRadii.chip), borderSide: BorderSide.none),
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
     ),
     filledButtonTheme: FilledButtonThemeData(
@@ -231,8 +222,8 @@ ThemeData buildBigaTheme({
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(foregroundColor: accent, textStyle: textTheme.labelLarge),
     ),
-    pageTransitionsTheme: const PageTransitionsTheme(builders: {
-      TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-    }),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {TargetPlatform.android: FadeForwardsPageTransitionsBuilder()},
+    ),
   );
 }

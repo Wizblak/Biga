@@ -5,9 +5,7 @@ enum SongSort { title, artist, album, recentlyAdded, duration }
 /// Immutable, pre-grouped view of the library. Built once per scan so screens
 /// with 10,000+ songs never regroup on every frame.
 class LibraryIndex {
-  LibraryIndex(List<Song> songs)
-      : songs = List.unmodifiable(songs),
-        byId = {for (final s in songs) s.id: s} {
+  LibraryIndex(List<Song> songs) : songs = List.unmodifiable(songs), byId = {for (final s in songs) s.id: s} {
     final albumMap = <String, List<Song>>{};
     for (final s in songs) {
       albumMap.putIfAbsent(_albumKey(s), () => []).add(s);
@@ -19,13 +17,15 @@ class LibraryIndex {
         return t != 0 ? t : _cmp(a.title, b.title);
       });
       final artists = list.map((s) => s.artist).toSet();
-      albumList.add(Album(
-        id: key,
-        title: list.first.album,
-        artist: artists.length == 1 ? artists.first : 'Various artists',
-        songs: List.unmodifiable(list),
-        year: list.map((s) => s.year).fold(0, (a, b) => a > b ? a : b),
-      ));
+      albumList.add(
+        Album(
+          id: key,
+          title: list.first.album,
+          artist: artists.length == 1 ? artists.first : 'Various artists',
+          songs: List.unmodifiable(list),
+          year: list.map((s) => s.year).fold(0, (a, b) => a > b ? a : b),
+        ),
+      );
     });
     albumList.sort((a, b) => _cmp(a.title, b.title));
     albums = List.unmodifiable(albumList);
@@ -39,11 +39,9 @@ class LibraryIndex {
     artistMap.forEach((name, list) {
       list.sort((a, b) => _cmp(a.title, b.title));
       final ids = list.map(_albumKey).toSet();
-      artistList.add(Artist(
-        name: name,
-        songs: List.unmodifiable(list),
-        albums: [for (final id in ids) albumsById[id]!],
-      ));
+      artistList.add(
+        Artist(name: name, songs: List.unmodifiable(list), albums: [for (final id in ids) albumsById[id]!]),
+      );
     });
     artistList.sort((a, b) {
       // Unknown artist always last.
@@ -56,10 +54,7 @@ class LibraryIndex {
 
     genres = _group(songs, (s) => s.genre.isEmpty ? unknownGenre : s.genre, (k) => k, (k) => '', unknownGenre);
     folders = _group(songs, folderOf, folderName, folderDetail, '');
-    groupsById = {
-      for (final g in genres) 'genre:${g.id}': g,
-      for (final f in folders) 'folder:${f.id}': f,
-    };
+    groupsById = {for (final g in genres) 'genre:${g.id}': g, for (final f in folders) 'folder:${f.id}': f};
   }
 
   static const unknownGenre = 'Unknown genre';
@@ -102,7 +97,7 @@ class LibraryIndex {
           name: nameOf(e.key),
           detail: detailOf(e.key),
           songs: List.unmodifiable(e.value..sort((a, b) => _cmp(a.title, b.title))),
-        )
+        ),
     ];
     out.sort((a, b) {
       if (a.id == last) return 1;
@@ -129,11 +124,12 @@ class LibraryIndex {
 
   static String albumKeyOf(Song s) => _albumKey(s);
 
-  static String _albumKey(Song s) =>
-      s.albumId.isNotEmpty ? 'a:${s.albumId}' : 'n:${s.album.toLowerCase()}';
+  static String _albumKey(Song s) => s.albumId.isNotEmpty ? 'a:${s.albumId}' : 'n:${s.album.toLowerCase()}';
 
-  List<Song> resolve(Iterable<String> ids) =>
-      [for (final id in ids) if (byId[id] != null) byId[id]!];
+  List<Song> resolve(Iterable<String> ids) => [
+    for (final id in ids)
+      if (byId[id] != null) byId[id]!,
+  ];
 
   List<Song> sorted(SongSort sort) {
     final list = [...songs];

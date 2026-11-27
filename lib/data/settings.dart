@@ -7,40 +7,40 @@ enum AccentMode { signature, artwork, materialYou }
 
 extension AccentModeX on AccentMode {
   String get label => switch (this) {
-        AccentMode.signature => 'Signature rose',
-        AccentMode.artwork => 'Artwork colors',
-        AccentMode.materialYou => 'Material You',
-      };
+    AccentMode.signature => 'Signature rose',
+    AccentMode.artwork => 'Artwork colors',
+    AccentMode.materialYou => 'Material You',
+  };
   String get detail => switch (this) {
-        AccentMode.signature => 'The Biga accent, always',
-        AccentMode.artwork => 'Let every album light up the player',
-        AccentMode.materialYou => 'Use your wallpaper colors where supported',
-      };
+    AccentMode.signature => 'The Biga accent, always',
+    AccentMode.artwork => 'Let every album light up the player',
+    AccentMode.materialYou => 'Use your wallpaper colors where supported',
+  };
 }
 
 enum AppearanceMode { dark, light, system }
 
 extension AppearanceModeX on AppearanceMode {
   String get label => switch (this) {
-        AppearanceMode.dark => 'Dark',
-        AppearanceMode.light => 'Light',
-        AppearanceMode.system => 'Match system',
-      };
+    AppearanceMode.dark => 'Dark',
+    AppearanceMode.light => 'Light',
+    AppearanceMode.system => 'Match system',
+  };
 }
 
 enum TextSize { small, standard, large }
 
 extension TextSizeX on TextSize {
   double get scale => switch (this) {
-        TextSize.small => 0.92,
-        TextSize.standard => 1.0,
-        TextSize.large => 1.1,
-      };
+    TextSize.small => 0.92,
+    TextSize.standard => 1.0,
+    TextSize.large => 1.1,
+  };
   String get label => switch (this) {
-        TextSize.small => 'Small',
-        TextSize.standard => 'Standard',
-        TextSize.large => 'Large',
-      };
+    TextSize.small => 'Small',
+    TextSize.standard => 'Standard',
+    TextSize.large => 'Large',
+  };
 }
 
 @immutable
@@ -125,48 +125,47 @@ class Settings {
     double? bassBoost,
     bool? resumeLongTracks,
     String? eqPreset,
-  }) =>
-      Settings(
-        accentMode: accentMode ?? this.accentMode,
-        amoled: amoled ?? this.amoled,
-        motion: motion ?? this.motion,
-        textSize: textSize ?? this.textSize,
-        haptics: haptics ?? this.haptics,
-        autoLyrics: autoLyrics ?? this.autoLyrics,
-        cleanTitles: cleanTitles ?? this.cleanTitles,
-        eqEnabled: eqEnabled ?? this.eqEnabled,
-        eqGains: eqGains ?? this.eqGains,
-        loudnessBoost: loudnessBoost ?? this.loudnessBoost,
-        appearance: appearance ?? this.appearance,
-        speed: speed ?? this.speed,
-        volume: volume ?? this.volume,
-        crossfadeSec: crossfadeSec ?? this.crossfadeSec,
-        normalize: normalize ?? this.normalize,
-        bassBoost: bassBoost ?? this.bassBoost,
-        resumeLongTracks: resumeLongTracks ?? this.resumeLongTracks,
-        eqPreset: eqPreset ?? this.eqPreset,
-      );
+  }) => Settings(
+    accentMode: accentMode ?? this.accentMode,
+    amoled: amoled ?? this.amoled,
+    motion: motion ?? this.motion,
+    textSize: textSize ?? this.textSize,
+    haptics: haptics ?? this.haptics,
+    autoLyrics: autoLyrics ?? this.autoLyrics,
+    cleanTitles: cleanTitles ?? this.cleanTitles,
+    eqEnabled: eqEnabled ?? this.eqEnabled,
+    eqGains: eqGains ?? this.eqGains,
+    loudnessBoost: loudnessBoost ?? this.loudnessBoost,
+    appearance: appearance ?? this.appearance,
+    speed: speed ?? this.speed,
+    volume: volume ?? this.volume,
+    crossfadeSec: crossfadeSec ?? this.crossfadeSec,
+    normalize: normalize ?? this.normalize,
+    bassBoost: bassBoost ?? this.bassBoost,
+    resumeLongTracks: resumeLongTracks ?? this.resumeLongTracks,
+    eqPreset: eqPreset ?? this.eqPreset,
+  );
 
   Map<String, Object?> toMap() => {
-        'accentMode': accentMode.name,
-        'amoled': amoled,
-        'motion': motion.name,
-        'textSize': textSize.name,
-        'haptics': haptics,
-        'autoLyrics': autoLyrics,
-        'cleanTitles': cleanTitles,
-        'eqEnabled': eqEnabled,
-        'eqGains': {for (final e in eqGains.entries) '${e.key}': e.value},
-        'loudnessBoost': loudnessBoost,
-        'appearance': appearance.name,
-        'speed': speed,
-        'volume': volume,
-        'crossfadeSec': crossfadeSec,
-        'normalize': normalize,
-        'bassBoost': bassBoost,
-        'resumeLongTracks': resumeLongTracks,
-        'eqPreset': eqPreset,
-      };
+    'accentMode': accentMode.name,
+    'amoled': amoled,
+    'motion': motion.name,
+    'textSize': textSize.name,
+    'haptics': haptics,
+    'autoLyrics': autoLyrics,
+    'cleanTitles': cleanTitles,
+    'eqEnabled': eqEnabled,
+    'eqGains': {for (final e in eqGains.entries) '${e.key}': e.value},
+    'loudnessBoost': loudnessBoost,
+    'appearance': appearance.name,
+    'speed': speed,
+    'volume': volume,
+    'crossfadeSec': crossfadeSec,
+    'normalize': normalize,
+    'bassBoost': bassBoost,
+    'resumeLongTracks': resumeLongTracks,
+    'eqPreset': eqPreset,
+  };
 
   factory Settings.fromMap(Map<dynamic, dynamic> m) {
     T pick<T extends Enum>(List<T> values, Object? name, T fallback) =>

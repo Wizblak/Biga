@@ -28,14 +28,17 @@ class PlaylistDetailScreen extends ConsumerWidget {
     final c = ref.watch(collectionsProvider);
     final index = ref.watch(libraryIndexProvider);
     final hasSong = ref.watch(currentSongProvider.select((s) => s != null));
-    final Playlist? playlist =
-        isFavorites ? null : c.playlists.where((p) => p.id == playlistId).firstOrNull;
+    final Playlist? playlist = isFavorites ? null : c.playlists.where((p) => p.id == playlistId).firstOrNull;
     if (!isFavorites && playlist == null) {
       return const Scaffold(
-        body: Column(children: [
-          BigaBackBar(),
-          Expanded(child: EmptyState(title: 'Not available', message: 'This playlist was deleted.')),
-        ]),
+        body: Column(
+          children: [
+            BigaBackBar(),
+            Expanded(
+              child: EmptyState(title: 'Not available', message: 'This playlist was deleted.'),
+            ),
+          ],
+        ),
       );
     }
     final ids = isFavorites ? c.favorites : playlist!.songIds;
@@ -61,7 +64,10 @@ class PlaylistDetailScreen extends ConsumerWidget {
       if (isFavorites) {
         notifier.toggleFavorite(s.id);
       } else {
-        notifier.setPlaylistSongs(playlistId, [for (final x in playlist!.songIds) if (x != s.id) x]);
+        notifier.setPlaylistSongs(playlistId, [
+          for (final x in playlist!.songIds)
+            if (x != s.id) x,
+        ]);
       }
     }
 
@@ -70,31 +76,38 @@ class PlaylistDetailScreen extends ConsumerWidget {
         physics: const BouncingScrollPhysics(),
         slivers: [
           SliverToBoxAdapter(
-            child: BigaBackBar(actions: [
-              if (!isFavorites)
-                BigaIconButton(
-                  icon: Icons.more_horiz_rounded,
-                  tooltip: 'Playlist options',
-                  onPressed: () => _options(context, ref, playlist!),
-                ),
-            ]),
+            child: BigaBackBar(
+              actions: [
+                if (!isFavorites)
+                  BigaIconButton(
+                    icon: Icons.more_horiz_rounded,
+                    tooltip: 'Playlist options',
+                    onPressed: () => _options(context, ref, playlist!),
+                  ),
+              ],
+            ),
           ),
           SliverToBoxAdapter(
             child: CollectionHeader(
               art: songs.isEmpty
-                  ? Consumer(builder: (context, ref, _) {
-                      final accent = ref.watch(accentProvider);
-                      return Container(
-                        width: width * 0.56,
-                        height: width * 0.56,
-                        decoration: BoxDecoration(
-                          color: accentTint(accent, Theme.of(context).scaffoldBackgroundColor),
-                          borderRadius: BorderRadius.circular(32),
-                        ),
-                        child: Icon(isFavorites ? Icons.favorite_rounded : Icons.queue_music_rounded,
-                            color: accent, size: 72),
-                      );
-                    })
+                  ? Consumer(
+                      builder: (context, ref, _) {
+                        final accent = ref.watch(accentProvider);
+                        return Container(
+                          width: width * 0.56,
+                          height: width * 0.56,
+                          decoration: BoxDecoration(
+                            color: accentTint(accent, Theme.of(context).scaffoldBackgroundColor),
+                            borderRadius: BorderRadius.circular(32),
+                          ),
+                          child: Icon(
+                            isFavorites ? Icons.favorite_rounded : Icons.queue_music_rounded,
+                            color: accent,
+                            size: 72,
+                          ),
+                        );
+                      },
+                    )
                   : Artwork(song: songs.first, size: width * 0.56, radius: 32, iconScale: 0.2),
               title: name,
               subtitle: isFavorites ? 'All your favorites' : 'Your playlist',
@@ -157,7 +170,9 @@ class PlaylistDetailScreen extends ConsumerWidget {
               },
             ),
           ],
-          SliverToBoxAdapter(child: SizedBox(height: shellBottomPadding(context, hasSong: hasSong))),
+          SliverToBoxAdapter(
+            child: SizedBox(height: shellBottomPadding(context, hasSong: hasSong)),
+          ),
         ],
       ),
     );
@@ -165,9 +180,13 @@ class PlaylistDetailScreen extends ConsumerWidget {
 
   void _options(BuildContext context, WidgetRef ref, Playlist p) {
     final notifier = ref.read(collectionsProvider.notifier);
-    showBigaSheet(context, (ctx) => SafeArea(
-          top: false,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+    showBigaSheet(
+      context,
+      (ctx) => SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
             SheetAction(
               icon: Icons.edit_rounded,
               label: 'Rename playlist',
@@ -183,10 +202,12 @@ class PlaylistDetailScreen extends ConsumerWidget {
               color: BigaColors.danger,
               onTap: () async {
                 Navigator.of(ctx).pop();
-                final ok = await confirmDialog(context,
-                    title: 'Delete playlist?',
-                    message: '"${p.name}" will be deleted. Your songs stay in your library.',
-                    confirm: 'Delete');
+                final ok = await confirmDialog(
+                  context,
+                  title: 'Delete playlist?',
+                  message: '"${p.name}" will be deleted. Your songs stay in your library.',
+                  confirm: 'Delete',
+                );
                 if (ok) {
                   notifier.deletePlaylist(p.id);
                   if (context.mounted) Navigator.of(context).maybePop();
@@ -194,7 +215,9 @@ class PlaylistDetailScreen extends ConsumerWidget {
               },
             ),
             const SizedBox(height: 12),
-          ]),
-        ));
+          ],
+        ),
+      ),
+    );
   }
 }

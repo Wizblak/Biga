@@ -50,38 +50,38 @@ class Song {
   static const unknownAlbum = 'Unknown album';
 
   Map<String, Object?> toMap() => {
-        'id': id,
-        'uri': uri,
-        'title': title,
-        'artist': artist,
-        'album': album,
-        'albumId': albumId,
-        'durationMs': durationMs,
-        'dateAddedMs': dateAddedMs,
-        'trackNumber': trackNumber,
-        'year': year,
-        'path': path,
-        'source': source.name,
-        'mimeType': mimeType,
-        'genre': genre,
-      };
+    'id': id,
+    'uri': uri,
+    'title': title,
+    'artist': artist,
+    'album': album,
+    'albumId': albumId,
+    'durationMs': durationMs,
+    'dateAddedMs': dateAddedMs,
+    'trackNumber': trackNumber,
+    'year': year,
+    'path': path,
+    'source': source.name,
+    'mimeType': mimeType,
+    'genre': genre,
+  };
 
   factory Song.fromMap(Map<dynamic, dynamic> m) => Song(
-        id: m['id'] as String,
-        uri: m['uri'] as String,
-        title: (m['title'] as String?) ?? 'Untitled',
-        artist: (m['artist'] as String?) ?? unknownArtist,
-        album: (m['album'] as String?) ?? unknownAlbum,
-        albumId: (m['albumId'] as String?) ?? '',
-        durationMs: (m['durationMs'] as num?)?.toInt() ?? 0,
-        dateAddedMs: (m['dateAddedMs'] as num?)?.toInt() ?? 0,
-        trackNumber: (m['trackNumber'] as num?)?.toInt() ?? 0,
-        year: (m['year'] as num?)?.toInt() ?? 0,
-        path: m['path'] as String?,
-        source: m['source'] == 'imported' ? SongSource.imported : SongSource.device,
-        mimeType: m['mimeType'] as String?,
-        genre: (m['genre'] as String?) ?? '',
-      );
+    id: m['id'] as String,
+    uri: m['uri'] as String,
+    title: (m['title'] as String?) ?? 'Untitled',
+    artist: (m['artist'] as String?) ?? unknownArtist,
+    album: (m['album'] as String?) ?? unknownAlbum,
+    albumId: (m['albumId'] as String?) ?? '',
+    durationMs: (m['durationMs'] as num?)?.toInt() ?? 0,
+    dateAddedMs: (m['dateAddedMs'] as num?)?.toInt() ?? 0,
+    trackNumber: (m['trackNumber'] as num?)?.toInt() ?? 0,
+    year: (m['year'] as num?)?.toInt() ?? 0,
+    path: m['path'] as String?,
+    source: m['source'] == 'imported' ? SongSource.imported : SongSource.device,
+    mimeType: m['mimeType'] as String?,
+    genre: (m['genre'] as String?) ?? '',
+  );
 
   @override
   bool operator ==(Object other) => other is Song && other.id == id;
@@ -103,10 +103,10 @@ class Bookmark {
   Map<String, Object?> toMap() => {'positionMs': positionMs, 'label': label, 'createdMs': createdMs};
 
   factory Bookmark.fromMap(Map<dynamic, dynamic> m) => Bookmark(
-        positionMs: (m['positionMs'] as num?)?.toInt() ?? 0,
-        label: (m['label'] as String?) ?? '',
-        createdMs: (m['createdMs'] as num?)?.toInt() ?? 0,
-      );
+    positionMs: (m['positionMs'] as num?)?.toInt() ?? 0,
+    label: (m['label'] as String?) ?? '',
+    createdMs: (m['createdMs'] as num?)?.toInt() ?? 0,
+  );
 }
 
 /// A named bucket of songs: a genre or a folder.
@@ -123,13 +123,7 @@ class SongGroup {
 
 @immutable
 class Album {
-  const Album({
-    required this.id,
-    required this.title,
-    required this.artist,
-    required this.songs,
-    this.year = 0,
-  });
+  const Album({required this.id, required this.title, required this.artist, required this.songs, this.year = 0});
 
   final String id;
   final String title;
@@ -138,8 +132,7 @@ class Album {
   final int year;
 
   Song get cover => songs.first;
-  Duration get totalDuration =>
-      songs.fold(Duration.zero, (sum, s) => sum + s.duration);
+  Duration get totalDuration => songs.fold(Duration.zero, (sum, s) => sum + s.duration);
 }
 
 @immutable
@@ -155,38 +148,24 @@ class Artist {
 
 @immutable
 class Playlist {
-  const Playlist({
-    required this.id,
-    required this.name,
-    required this.songIds,
-    required this.createdMs,
-  });
+  const Playlist({required this.id, required this.name, required this.songIds, required this.createdMs});
 
   final String id;
   final String name;
   final List<String> songIds;
   final int createdMs;
 
-  Playlist copyWith({String? name, List<String>? songIds}) => Playlist(
-        id: id,
-        name: name ?? this.name,
-        songIds: songIds ?? this.songIds,
-        createdMs: createdMs,
-      );
+  Playlist copyWith({String? name, List<String>? songIds}) =>
+      Playlist(id: id, name: name ?? this.name, songIds: songIds ?? this.songIds, createdMs: createdMs);
 
-  Map<String, Object?> toMap() => {
-        'id': id,
-        'name': name,
-        'songIds': songIds,
-        'createdMs': createdMs,
-      };
+  Map<String, Object?> toMap() => {'id': id, 'name': name, 'songIds': songIds, 'createdMs': createdMs};
 
   factory Playlist.fromMap(Map<dynamic, dynamic> m) => Playlist(
-        id: m['id'] as String,
-        name: m['name'] as String,
-        songIds: List<String>.from(m['songIds'] as List? ?? const []),
-        createdMs: (m['createdMs'] as num?)?.toInt() ?? 0,
-      );
+    id: m['id'] as String,
+    name: m['name'] as String,
+    songIds: List<String>.from(m['songIds'] as List? ?? const []),
+    createdMs: (m['createdMs'] as num?)?.toInt() ?? 0,
+  );
 }
 
 @immutable
@@ -229,20 +208,19 @@ class Lyrics {
   }
 
   Map<String, Object?> toMap() => {
-        'kind': kind.name,
-        'source': source,
-        'lines': [
-          for (final l in lines) [l.time.inMilliseconds, l.text]
-        ],
-      };
+    'kind': kind.name,
+    'source': source,
+    'lines': [
+      for (final l in lines) [l.time.inMilliseconds, l.text],
+    ],
+  };
 
   factory Lyrics.fromMap(Map<dynamic, dynamic> m) => Lyrics(
-        kind: LyricsKind.values.firstWhere((k) => k.name == m['kind'],
-            orElse: () => LyricsKind.plain),
-        source: (m['source'] as String?) ?? 'imported',
-        lines: [
-          for (final l in (m['lines'] as List? ?? const []))
-            LyricLine(Duration(milliseconds: (l[0] as num).toInt()), l[1] as String),
-        ],
-      );
+    kind: LyricsKind.values.firstWhere((k) => k.name == m['kind'], orElse: () => LyricsKind.plain),
+    source: (m['source'] as String?) ?? 'imported',
+    lines: [
+      for (final l in (m['lines'] as List? ?? const []))
+        LyricLine(Duration(milliseconds: (l[0] as num).toInt()), l[1] as String),
+    ],
+  );
 }

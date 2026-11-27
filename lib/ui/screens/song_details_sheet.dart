@@ -59,18 +59,25 @@ class _SongDetails extends ConsumerWidget {
       top: false,
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(28, 0, 28, 24),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(song.title, style: tt.headlineSmall, maxLines: 2, overflow: TextOverflow.ellipsis),
-          const SizedBox(height: 18),
-          for (final (label, value) in rows)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                SizedBox(width: 120, child: Text(label, style: tt.bodyMedium)),
-                Expanded(child: Text(value, style: tt.titleSmall)),
-              ]),
-            ),
-        ]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(song.title, style: tt.headlineSmall, maxLines: 2, overflow: TextOverflow.ellipsis),
+            const SizedBox(height: 18),
+            for (final (label, value) in rows)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(width: 120, child: Text(label, style: tt.bodyMedium)),
+                    Expanded(child: Text(value, style: tt.titleSmall)),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -28,39 +28,52 @@ class StatsScreen extends ConsumerWidget {
     final surface = Theme.of(context).colorScheme.surfaceContainer;
 
     Widget tile(String value, String label) => Expanded(
-          child: Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(22)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(value, style: tt.headlineSmall!.copyWith(color: accent), maxLines: 1, overflow: TextOverflow.ellipsis),
-              const SizedBox(height: 4),
-              Text(label, style: tt.bodyMedium),
-            ]),
-          ),
-        );
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(22)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              value,
+              style: tt.headlineSmall!.copyWith(color: accent),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 4),
+            Text(label, style: tt.bodyMedium),
+          ],
+        ),
+      ),
+    );
 
     Widget rankRow(String title, String subtitle, int plays, VoidCallback? onTap, {Widget? leading}) => Pressable(
-          onTap: onTap ?? () {},
-          scale: 0.985,
-          semanticLabel: title,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: BigaSpace.gutter, vertical: 10),
-            child: Row(children: [
-              ?leading,
-              if (leading != null) const SizedBox(width: 16),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      onTap: onTap ?? () {},
+      scale: 0.985,
+      semanticLabel: title,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: BigaSpace.gutter, vertical: 10),
+        child: Row(
+          children: [
+            ?leading,
+            if (leading != null) const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleMedium),
                   if (subtitle.isNotEmpty) ...[
                     const SizedBox(height: 3),
                     Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodyMedium),
                   ],
-                ]),
+                ],
               ),
-              Text(plural(plays, 'play'), style: tt.bodyMedium!.copyWith(color: accent)),
-            ]),
-          ),
-        );
+            ),
+            Text(plural(plays, 'play'), style: tt.bodyMedium!.copyWith(color: accent)),
+          ],
+        ),
+      ),
+    );
 
     return Scaffold(
       body: CustomScrollView(
@@ -76,8 +89,10 @@ class StatsScreen extends ConsumerWidget {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(BigaSpace.gutter, 0, BigaSpace.gutter, 20),
-              child: Text('Counted on this phone. Nothing leaves it.',
-                  style: tt.bodyLarge!.copyWith(color: BigaColors.textMuted)),
+              child: Text(
+                'Counted on this phone. Nothing leaves it.',
+                style: tt.bodyLarge!.copyWith(color: BigaColors.textMuted),
+              ),
             ),
           ),
           if (stats.totalPlays == 0)
@@ -92,19 +107,25 @@ class StatsScreen extends ConsumerWidget {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: BigaSpace.gutter),
-                child: Column(children: [
-                  Row(children: [
-                    tile('${stats.totalPlays}', 'Plays'),
-                    const SizedBox(width: 12),
-                    tile(formatLongDuration(stats.timeListened), 'Listened (about)'),
-                  ]),
-                  const SizedBox(height: 12),
-                  Row(children: [
-                    tile('${stats.songsPlayed}', 'Songs played'),
-                    const SizedBox(width: 12),
-                    tile('${c.favorites.length}', 'Favorites'),
-                  ]),
-                ]),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        tile('${stats.totalPlays}', 'Plays'),
+                        const SizedBox(width: 12),
+                        tile(formatLongDuration(stats.timeListened), 'Listened (about)'),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        tile('${stats.songsPlayed}', 'Songs played'),
+                        const SizedBox(width: 12),
+                        tile('${c.favorites.length}', 'Favorites'),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 12)),
@@ -124,27 +145,34 @@ class StatsScreen extends ConsumerWidget {
             ),
             if (stats.topArtists.isNotEmpty) ...[
               const SliverToBoxAdapter(child: SectionHeader(title: 'Top artists')),
-              SliverList.list(children: [
-                for (final r in stats.topArtists)
-                  rankRow(r.item, '', r.plays, () {
-                    final a = index.artistsByName[r.item];
-                    if (a != null) openArtist(context, a);
-                  }),
-              ]),
+              SliverList.list(
+                children: [
+                  for (final r in stats.topArtists)
+                    rankRow(r.item, '', r.plays, () {
+                      final a = index.artistsByName[r.item];
+                      if (a != null) openArtist(context, a);
+                    }),
+                ],
+              ),
             ],
             if (stats.topAlbums.isNotEmpty) ...[
               const SliverToBoxAdapter(child: SectionHeader(title: 'Top albums')),
-              SliverList.list(children: [
-                for (final r in stats.topAlbums)
-                  rankRow(r.item.title, r.item.artist, r.plays, () => openAlbum(context, r.item),
-                      leading: Artwork(song: r.item.songs.first, size: 48, radius: 12, iconScale: 0.4)),
-              ]),
+              SliverList.list(
+                children: [
+                  for (final r in stats.topAlbums)
+                    rankRow(
+                      r.item.title,
+                      r.item.artist,
+                      r.plays,
+                      () => openAlbum(context, r.item),
+                      leading: Artwork(song: r.item.songs.first, size: 48, radius: 12, iconScale: 0.4),
+                    ),
+                ],
+              ),
             ],
             if (stats.topGenres.isNotEmpty) ...[
               const SliverToBoxAdapter(child: SectionHeader(title: 'Top genres')),
-              SliverList.list(children: [
-                for (final r in stats.topGenres) rankRow(r.item, '', r.plays, null),
-              ]),
+              SliverList.list(children: [for (final r in stats.topGenres) rankRow(r.item, '', r.plays, null)]),
             ],
           ],
           SliverToBoxAdapter(
@@ -157,7 +185,9 @@ class StatsScreen extends ConsumerWidget {
               ),
             ),
           ),
-          SliverToBoxAdapter(child: SizedBox(height: shellBottomPadding(context, hasSong: hasSong))),
+          SliverToBoxAdapter(
+            child: SizedBox(height: shellBottomPadding(context, hasSong: hasSong)),
+          ),
         ],
       ),
     );

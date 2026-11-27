@@ -13,7 +13,8 @@ import 'media_store.dart';
 /// Loads, caches and colors album art. One cache entry per album, so a
 /// 10,000-song library with 800 albums decodes at most 800 images.
 class ArtworkService {
-  ArtworkService({MediaStoreBridge media = const MediaStoreBridge()}) : _media = media; // ignore: prefer_initializing_formals
+  ArtworkService({MediaStoreBridge media = const MediaStoreBridge()})
+    : _media = media; // ignore: prefer_initializing_formals
 
   final MediaStoreBridge _media;
   // Insertion-ordered map used as an LRU.

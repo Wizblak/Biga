@@ -33,7 +33,10 @@ class Collections {
   }
 
   Collections removeBookmark(String id, int createdMs) {
-    final list = [for (final b in bookmarksFor(id)) if (b.createdMs != createdMs) b];
+    final list = [
+      for (final b in bookmarksFor(id))
+        if (b.createdMs != createdMs) b,
+    ];
     final next = {...bookmarks};
     if (list.isEmpty) {
       next.remove(id);
@@ -51,8 +54,7 @@ class Collections {
   }
 
   List<String> mostPlayedIds({int limit = 20, int minPlays = 2}) {
-    final e = playCounts.entries.where((x) => x.value >= minPlays).toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
+    final e = playCounts.entries.where((x) => x.value >= minPlays).toList()..sort((a, b) => b.value.compareTo(a.value));
     return [for (final x in e.take(limit)) x.key];
   }
 
@@ -62,33 +64,37 @@ class Collections {
     Map<String, int>? playCounts,
     Map<String, int>? lastPlayed,
     Map<String, List<Bookmark>>? bookmarks,
-  }) =>
-      Collections(
-        favorites: favorites ?? this.favorites,
-        playlists: playlists ?? this.playlists,
-        playCounts: playCounts ?? this.playCounts,
-        lastPlayed: lastPlayed ?? this.lastPlayed,
-        bookmarks: bookmarks ?? this.bookmarks,
-      );
+  }) => Collections(
+    favorites: favorites ?? this.favorites,
+    playlists: playlists ?? this.playlists,
+    playCounts: playCounts ?? this.playCounts,
+    lastPlayed: lastPlayed ?? this.lastPlayed,
+    bookmarks: bookmarks ?? this.bookmarks,
+  );
 
   Collections toggleFavorite(String id) => copyWith(
-        favorites: isFavorite(id) ? [for (final f in favorites) if (f != id) f] : [id, ...favorites],
-      );
+    favorites: isFavorite(id)
+        ? [
+            for (final f in favorites)
+              if (f != id) f,
+          ]
+        : [id, ...favorites],
+  );
 
-  Collections recordPlay(String id, int nowMs) => copyWith(
-        playCounts: {...playCounts, id: (playCounts[id] ?? 0) + 1},
-        lastPlayed: {...lastPlayed, id: nowMs},
-      );
+  Collections recordPlay(String id, int nowMs) =>
+      copyWith(playCounts: {...playCounts, id: (playCounts[id] ?? 0) + 1}, lastPlayed: {...lastPlayed, id: nowMs});
 
   Collections upsertPlaylist(Playlist p) {
     final exists = playlists.any((x) => x.id == p.id);
-    return copyWith(
-      playlists: exists ? [for (final x in playlists) x.id == p.id ? p : x] : [...playlists, p],
-    );
+    return copyWith(playlists: exists ? [for (final x in playlists) x.id == p.id ? p : x] : [...playlists, p]);
   }
 
-  Collections deletePlaylist(String id) =>
-      copyWith(playlists: [for (final p in playlists) if (p.id != id) p]);
+  Collections deletePlaylist(String id) => copyWith(
+    playlists: [
+      for (final p in playlists)
+        if (p.id != id) p,
+    ],
+  );
 
   Collections addToPlaylist(String playlistId, List<String> songIds) {
     final p = playlists.firstWhere((x) => x.id == playlistId);
@@ -98,43 +104,49 @@ class Collections {
 
   /// Drops references to songs that no longer exist.
   Collections pruneTo(Set<String> known) => copyWith(
-        favorites: [for (final f in favorites) if (known.contains(f)) f],
-        playlists: [
-          for (final p in playlists)
-            p.copyWith(songIds: [for (final s in p.songIds) if (known.contains(s)) s])
-        ],
-        bookmarks: {
-          for (final e in bookmarks.entries)
-            if (known.contains(e.key)) e.key: e.value
-        },
-      );
+    favorites: [
+      for (final f in favorites)
+        if (known.contains(f)) f,
+    ],
+    playlists: [
+      for (final p in playlists)
+        p.copyWith(
+          songIds: [
+            for (final s in p.songIds)
+              if (known.contains(s)) s,
+          ],
+        ),
+    ],
+    bookmarks: {
+      for (final e in bookmarks.entries)
+        if (known.contains(e.key)) e.key: e.value,
+    },
+  );
 
   Map<String, Object?> toMap() => {
-        'favorites': favorites,
-        'playlists': [for (final p in playlists) p.toMap()],
-        'playCounts': playCounts,
-        'lastPlayed': lastPlayed,
-        'bookmarks': {
-          for (final e in bookmarks.entries) e.key: [for (final b in e.value) b.toMap()]
-        },
-      };
+    'favorites': favorites,
+    'playlists': [for (final p in playlists) p.toMap()],
+    'playCounts': playCounts,
+    'lastPlayed': lastPlayed,
+    'bookmarks': {
+      for (final e in bookmarks.entries) e.key: [for (final b in e.value) b.toMap()],
+    },
+  };
 
   factory Collections.fromMap(Map<dynamic, dynamic> m) => Collections(
-        favorites: List<String>.from(m['favorites'] as List? ?? const []),
-        playlists: [for (final p in (m['playlists'] as List? ?? const [])) Playlist.fromMap(p as Map)],
-        playCounts: {
-          for (final e in ((m['playCounts'] as Map?) ?? const {}).entries)
-            '${e.key}': (e.value as num).toInt()
-        },
-        lastPlayed: {
-          for (final e in ((m['lastPlayed'] as Map?) ?? const {}).entries)
-            '${e.key}': (e.value as num).toInt()
-        },
-        bookmarks: {
-          for (final e in ((m['bookmarks'] as Map?) ?? const {}).entries)
-            if (e.value is List) '${e.key}': [for (final b in e.value as List) if (b is Map) Bookmark.fromMap(b)]
-        },
-      );
+    favorites: List<String>.from(m['favorites'] as List? ?? const []),
+    playlists: [for (final p in (m['playlists'] as List? ?? const [])) Playlist.fromMap(p as Map)],
+    playCounts: {for (final e in ((m['playCounts'] as Map?) ?? const {}).entries) '${e.key}': (e.value as num).toInt()},
+    lastPlayed: {for (final e in ((m['lastPlayed'] as Map?) ?? const {}).entries) '${e.key}': (e.value as num).toInt()},
+    bookmarks: {
+      for (final e in ((m['bookmarks'] as Map?) ?? const {}).entries)
+        if (e.value is List)
+          '${e.key}': [
+            for (final b in e.value as List)
+              if (b is Map) Bookmark.fromMap(b),
+          ],
+    },
+  );
 
   static Collections load() {
     final raw = Boxes.get(Boxes.collections).get('collections');

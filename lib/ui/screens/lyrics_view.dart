@@ -30,11 +30,14 @@ class LyricsView extends ConsumerWidget {
         error: (_, _) => _Missing(song: song, reason: LyricsMissingReason.notFound),
         data: (r) => switch (r) {
           LyricsFound(:final lyrics) when lyrics.kind == LyricsKind.instrumental => const _Message(
-              key: ValueKey('instrumental'),
-              title: 'Let the music speak.',
-              message: 'This recording is listed as instrumental.',
-            ),
-          LyricsFound(:final lyrics) when lyrics.isSynced => _SyncedLyrics(key: ValueKey('s${song.id}'), lyrics: lyrics),
+            key: ValueKey('instrumental'),
+            title: 'Let the music speak.',
+            message: 'This recording is listed as instrumental.',
+          ),
+          LyricsFound(:final lyrics) when lyrics.isSynced => _SyncedLyrics(
+            key: ValueKey('s${song.id}'),
+            lyrics: lyrics,
+          ),
           LyricsFound(:final lyrics) => _PlainLyrics(key: ValueKey('p${song.id}'), lyrics: lyrics),
           LyricsMissing(:final reason) => _Missing(key: ValueKey('m$reason'), song: song, reason: reason),
         },
@@ -67,12 +70,7 @@ class _SyncedLyricsState extends ConsumerState<_SyncedLyrics> {
     if (DateTime.now().difference(_userScrolledAt) < const Duration(seconds: 4)) return;
     final ctx = _keys[index].currentContext;
     if (ctx == null) return;
-    Scrollable.ensureVisible(
-      ctx,
-      alignment: 0.32,
-      duration: Motion.d(context, 600),
-      curve: BigaCurves.emphasized,
-    );
+    Scrollable.ensureVisible(ctx, alignment: 0.32, duration: Motion.d(context, 600), curve: BigaCurves.emphasized);
   }
 
   @override
@@ -105,32 +103,39 @@ class _SyncedLyricsState extends ConsumerState<_SyncedLyrics> {
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(BigaSpace.gutter + 8, 40, BigaSpace.gutter + 8, 200),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            for (var i = 0; i < lines.length; i++)
-              GestureDetector(
-                key: _keys[i],
-                behavior: HitTestBehavior.opaque,
-                onTap: () {
-                  _userScrolledAt = DateTime.fromMillisecondsSinceEpoch(0);
-                  ref.read(audioHandlerProvider).seek(lines[i].time);
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: AnimatedDefaultTextStyle(
-                    duration: Motion.d(context, 380),
-                    curve: BigaCurves.standard,
-                    style: tt.headlineMedium!.copyWith(
-                      height: 1.22,
-                      color: i == index
-                          ? BigaColors.text
-                          : (i < index ? BigaColors.text.withValues(alpha: 0.32) : BigaColors.text.withValues(alpha: 0.42)),
-                      shadows: i == index ? [Shadow(color: accent.withValues(alpha: 0.35), blurRadius: 24)] : const [],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < lines.length; i++)
+                GestureDetector(
+                  key: _keys[i],
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    _userScrolledAt = DateTime.fromMillisecondsSinceEpoch(0);
+                    ref.read(audioHandlerProvider).seek(lines[i].time);
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: AnimatedDefaultTextStyle(
+                      duration: Motion.d(context, 380),
+                      curve: BigaCurves.standard,
+                      style: tt.headlineMedium!.copyWith(
+                        height: 1.22,
+                        color: i == index
+                            ? BigaColors.text
+                            : (i < index
+                                  ? BigaColors.text.withValues(alpha: 0.32)
+                                  : BigaColors.text.withValues(alpha: 0.42)),
+                        shadows: i == index
+                            ? [Shadow(color: accent.withValues(alpha: 0.35), blurRadius: 24)]
+                            : const [],
+                      ),
+                      child: Text(lines[i].text.isEmpty ? '♪' : lines[i].text),
                     ),
-                    child: Text(lines[i].text.isEmpty ? '♪' : lines[i].text),
                   ),
                 ),
-              ),
-          ]),
+            ],
+          ),
         ),
       ),
     );
@@ -147,14 +152,21 @@ class _PlainLyrics extends StatelessWidget {
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(BigaSpace.gutter + 8, 24, BigaSpace.gutter + 8, 120),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Eyebrow('Lyrics without timing', color: BigaColors.textFaint),
-        const SizedBox(height: 20),
-        Text(
-          lyrics.lines.map((l) => l.text).join('\n'),
-          style: tt.titleLarge!.copyWith(height: 1.6, fontWeight: FontWeight.w600, color: BigaColors.text.withValues(alpha: 0.86)),
-        ),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Eyebrow('Lyrics without timing', color: BigaColors.textFaint),
+          const SizedBox(height: 20),
+          Text(
+            lyrics.lines.map((l) => l.text).join('\n'),
+            style: tt.titleLarge!.copyWith(
+              height: 1.6,
+              fontWeight: FontWeight.w600,
+              color: BigaColors.text.withValues(alpha: 0.86),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -168,19 +180,19 @@ class _Missing extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final (title, message) = switch (reason) {
       LyricsMissingReason.disabled => (
-          'Your words, your way.',
-          'Add a timed .lrc file to follow along, or turn on Automatic lyrics to find them online.'
-        ),
+        'Your words, your way.',
+        'Add a timed .lrc file to follow along, or turn on Automatic lyrics to find them online.',
+      ),
       LyricsMissingReason.incompleteTags => (
-          'The words can wait.',
-          'Lyrics need a song title and artist. This file has incomplete tags.'
-        ),
+        'The words can wait.',
+        'Lyrics need a song title and artist. This file has incomplete tags.',
+      ),
       LyricsMissingReason.offline => ('The words are still out there.', 'Connect to the internet to look for lyrics.'),
       LyricsMissingReason.busy => ('The words can wait.', 'The lyrics service is busy. Try again in a little while.'),
       LyricsMissingReason.notFound => (
-          'The words are still out there.',
-          'No matching lyrics are available for this recording yet.'
-        ),
+        'The words are still out there.',
+        'No matching lyrics are available for this recording yet.',
+      ),
     };
     return _Message(
       title: title,
@@ -197,10 +209,7 @@ class _Missing extends ConsumerWidget {
             child: const Text('Turn on Automatic lyrics'),
           )
         else if (reason == LyricsMissingReason.offline || reason == LyricsMissingReason.busy)
-          TextButton(
-            onPressed: () => ref.invalidate(lyricsForSongProvider(song)),
-            child: const Text('Try again'),
-          ),
+          TextButton(onPressed: () => ref.invalidate(lyricsForSongProvider(song)), child: const Text('Try again')),
       ],
     );
   }
@@ -216,21 +225,24 @@ class _Message extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(BigaSpace.gutter + 8, 32, BigaSpace.gutter + 8, 24),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (busy) ...[
-          const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4)),
-          const SizedBox(height: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (busy) ...[
+            const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4)),
+            const SizedBox(height: 24),
+          ],
+          Text(title, style: tt.headlineMedium),
+          const SizedBox(height: 12),
+          Text(message, style: tt.bodyLarge!.copyWith(color: BigaColors.textMuted, height: 1.5)),
+          if (actions.isNotEmpty) ...[
+            const SizedBox(height: 28),
+            Wrap(spacing: 12, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: actions),
+          ],
         ],
-        Text(title, style: tt.headlineMedium),
-        const SizedBox(height: 12),
-        Text(message, style: tt.bodyLarge!.copyWith(color: BigaColors.textMuted, height: 1.5)),
-        if (actions.isNotEmpty) ...[
-          const SizedBox(height: 28),
-          Wrap(spacing: 12, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: actions),
-        ],
-      ]),
+      ),
     );
   }
 }

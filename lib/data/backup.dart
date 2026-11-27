@@ -69,20 +69,28 @@ abstract final class Backup {
 
     final rawCollections = Collections.fromMap((data['collections'] as Map?) ?? const {});
     Map<String, int> remap(Map<String, int> m) => {
-          for (final e in m.entries)
-            if (mapId(e.key) != null) mapId(e.key)!: e.value
-        };
+      for (final e in m.entries)
+        if (mapId(e.key) != null) mapId(e.key)!: e.value,
+    };
     final collections = Collections(
-      favorites: [for (final f in rawCollections.favorites) if (mapId(f) != null) mapId(f)!],
+      favorites: [
+        for (final f in rawCollections.favorites)
+          if (mapId(f) != null) mapId(f)!,
+      ],
       playlists: [
         for (final p in rawCollections.playlists)
-          p.copyWith(songIds: [for (final s in p.songIds) if (mapId(s) != null) mapId(s)!])
+          p.copyWith(
+            songIds: [
+              for (final s in p.songIds)
+                if (mapId(s) != null) mapId(s)!,
+            ],
+          ),
       ],
       playCounts: remap(rawCollections.playCounts),
       lastPlayed: remap(rawCollections.lastPlayed),
       bookmarks: {
         for (final e in rawCollections.bookmarks.entries)
-          if (mapId(e.key) != null) mapId(e.key)!: e.value
+          if (mapId(e.key) != null) mapId(e.key)!: e.value,
       },
     );
     final lyrics = <String, Lyrics>{};
@@ -98,7 +106,7 @@ abstract final class Backup {
     final box = Boxes.get(Boxes.lyrics);
     return {
       for (final k in box.keys)
-        if (box.get(k) is Map) '$k': Lyrics.fromMap(box.get(k) as Map)
+        if (box.get(k) is Map) '$k': Lyrics.fromMap(box.get(k) as Map),
     };
   }
 

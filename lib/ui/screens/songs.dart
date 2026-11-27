@@ -29,36 +29,49 @@ class TabTitle extends StatelessWidget {
       bottom: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(BigaSpace.gutter, 36, 12, 20),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: tt.displaySmall),
-              if (subtitle != null) ...[
-                const SizedBox(height: 8),
-                Text(subtitle!, style: tt.bodyLarge!.copyWith(color: BigaColors.textMuted)),
-              ],
-            ]),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Row(children: [
-              ...actions,
-              BigaIconButton(icon: Icons.search_rounded, tooltip: 'Search music', size: 28, onPressed: () => openSearch(context)),
-            ]),
-          ),
-        ]),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: tt.displaySmall),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 8),
+                    Text(subtitle!, style: tt.bodyLarge!.copyWith(color: BigaColors.textMuted)),
+                  ],
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Row(
+                children: [
+                  ...actions,
+                  BigaIconButton(
+                    icon: Icons.search_rounded,
+                    tooltip: 'Search music',
+                    size: 28,
+                    onPressed: () => openSearch(context),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
 String sortLabel(SongSort s) => switch (s) {
-      SongSort.title => 'Title',
-      SongSort.artist => 'Artist',
-      SongSort.album => 'Album',
-      SongSort.recentlyAdded => 'Recently added',
-      SongSort.duration => 'Longest first',
-    };
+  SongSort.title => 'Title',
+  SongSort.artist => 'Artist',
+  SongSort.album => 'Album',
+  SongSort.recentlyAdded => 'Recently added',
+  SongSort.duration => 'Longest first',
+};
 
 class SongsScreen extends ConsumerWidget {
   const SongsScreen({super.key, required this.controller});
@@ -112,11 +125,14 @@ class SongsScreen extends ConsumerWidget {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(BigaSpace.gutter, 18, BigaSpace.gutter, 0),
-                child: Row(children: [
-                  PillChip(label: 'Genres', selected: false, onTap: () => openGroups(context, GroupKind.genres)),
-                  const SizedBox(width: 10),
-                  PillChip(label: 'Folders', selected: false, onTap: () => openGroups(context, GroupKind.folders)),
-                ]),
+                child: Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    PillChip(label: 'Genres', selected: false, onTap: () => openGroups(context, GroupKind.genres)),
+                    PillChip(label: 'Folders', selected: false, onTap: () => openGroups(context, GroupKind.folders)),
+                  ],
+                ),
               ),
             ),
             SliverToBoxAdapter(
@@ -126,7 +142,7 @@ class SongsScreen extends ConsumerWidget {
               ),
             ),
             SliverFixedExtentList(
-              itemExtent: kSongTileHeight,
+              itemExtent: songTileHeight(context),
               delegate: SliverChildBuilderDelegate(
                 (context, i) => SongTile(
                   song: songs[i],
@@ -136,7 +152,9 @@ class SongsScreen extends ConsumerWidget {
               ),
             ),
           ],
-          SliverToBoxAdapter(child: SizedBox(height: shellBottomPadding(context, hasSong: hasSong))),
+          SliverToBoxAdapter(
+            child: SizedBox(height: shellBottomPadding(context, hasSong: hasSong)),
+          ),
         ],
       ),
     );
@@ -147,23 +165,27 @@ class SongsScreen extends ConsumerWidget {
       final accent = ref.read(accentProvider);
       return SafeArea(
         top: false,
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(28, 0, 28, 8),
-            child: Text('Sort songs', style: Theme.of(ctx).textTheme.headlineSmall),
-          ),
-          for (final s in SongSort.values)
-            SheetAction(
-              icon: s == current ? Icons.check_rounded : Icons.circle_outlined,
-              color: s == current ? accent : null,
-              label: sortLabel(s),
-              onTap: () {
-                ref.read(songSortProvider.notifier).set(s);
-                Navigator.of(ctx).pop();
-              },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(28, 0, 28, 8),
+              child: Text('Sort songs', style: Theme.of(ctx).textTheme.headlineSmall),
             ),
-          const SizedBox(height: 12),
-        ]),
+            for (final s in SongSort.values)
+              SheetAction(
+                icon: s == current ? Icons.check_rounded : Icons.circle_outlined,
+                color: s == current ? accent : null,
+                label: sortLabel(s),
+                onTap: () {
+                  ref.read(songSortProvider.notifier).set(s);
+                  Navigator.of(ctx).pop();
+                },
+              ),
+            const SizedBox(height: 12),
+          ],
+        ),
       );
     });
   }

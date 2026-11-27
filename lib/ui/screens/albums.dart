@@ -11,6 +11,7 @@ import '../shell.dart';
 import '../widgets/artwork.dart';
 import '../widgets/common.dart';
 import '../widgets/pressable.dart';
+import '../widgets/song_tile.dart';
 import 'songs.dart';
 
 class AlbumsScreen extends ConsumerWidget {
@@ -43,20 +44,30 @@ class AlbumsScreen extends ConsumerWidget {
         else
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: BigaSpace.gutter),
-            sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 220,
-                mainAxisSpacing: 24,
-                crossAxisSpacing: 16,
-                childAspectRatio: 0.74,
-              ),
-              delegate: SliverChildBuilderDelegate(
-                (context, i) => AlbumCard(album: albums[i]),
-                childCount: albums.length,
-              ),
+            sliver: SliverLayoutBuilder(
+              builder: (context, constraints) {
+                // Square art plus two text lines that grow with the font size.
+                const spacing = 16.0;
+                final columns = ((constraints.crossAxisExtent + spacing) / (220 + spacing)).ceil().clamp(2, 8);
+                final tileWidth = (constraints.crossAxisExtent - spacing * (columns - 1)) / columns;
+                return SliverGrid(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    mainAxisSpacing: 24,
+                    crossAxisSpacing: spacing,
+                    mainAxisExtent: tileWidth + 12 + 3 + titleSubtitleHeight(context),
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (context, i) => AlbumCard(album: albums[i]),
+                    childCount: albums.length,
+                  ),
+                );
+              },
             ),
           ),
-        SliverToBoxAdapter(child: SizedBox(height: shellBottomPadding(context, hasSong: hasSong))),
+        SliverToBoxAdapter(
+          child: SizedBox(height: shellBottomPadding(context, hasSong: hasSong)),
+        ),
       ],
     );
   }
@@ -72,21 +83,26 @@ class AlbumCard extends StatelessWidget {
     return Pressable(
       onTap: () => openAlbum(context, album),
       semanticLabel: '${album.title} by ${album.artist}',
-      child: LayoutBuilder(builder: (context, c) {
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(BigaRadii.card),
-              boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 18, offset: Offset(0, 10))],
-            ),
-            child: Artwork(song: album.cover, size: c.maxWidth, radius: BigaRadii.card),
-          ),
-          const SizedBox(height: 12),
-          Text(album.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleMedium),
-          const SizedBox(height: 3),
-          Text(album.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodyMedium),
-        ]);
-      }),
+      child: LayoutBuilder(
+        builder: (context, c) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(BigaRadii.card),
+                  boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 18, offset: Offset(0, 10))],
+                ),
+                child: Artwork(song: album.cover, size: c.maxWidth, radius: BigaRadii.card),
+              ),
+              const SizedBox(height: 12),
+              Text(album.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleMedium),
+              const SizedBox(height: 3),
+              Text(album.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodyMedium),
+            ],
+          );
+        },
+      ),
     );
   }
 }

@@ -25,7 +25,13 @@ void main() {
 
     test('play stats feed most played and recent', () {
       var c = const Collections();
-      c = c.recordPlay('a', 1).recordPlay('a', 2).recordPlay('b', 5).recordPlay('c', 3).recordPlay('c', 4).recordPlay('c', 6);
+      c = c
+          .recordPlay('a', 1)
+          .recordPlay('a', 2)
+          .recordPlay('b', 5)
+          .recordPlay('c', 3)
+          .recordPlay('c', 4)
+          .recordPlay('c', 6);
       expect(c.mostPlayedIds(), ['c', 'a']);
       expect(c.recentlyPlayedIds(), ['c', 'b', 'a']);
     });
@@ -40,8 +46,11 @@ void main() {
     });
 
     test('survives a map round trip', () {
-      final c = const Collections(favorites: ['x'], playCounts: {'x': 3}, lastPlayed: {'x': 9})
-          .upsertPlaylist(const Playlist(id: 'p', name: 'Mix', songIds: ['x'], createdMs: 1));
+      final c = const Collections(
+        favorites: ['x'],
+        playCounts: {'x': 3},
+        lastPlayed: {'x': 9},
+      ).upsertPlaylist(const Playlist(id: 'p', name: 'Mix', songIds: ['x'], createdMs: 1));
       final back = Collections.fromMap(c.toMap());
       expect(back.favorites, ['x']);
       expect(back.playCounts, {'x': 3});
@@ -71,8 +80,10 @@ void main() {
     test('rejects other files', () {
       expect(() => Backup.decode('not json', songs: const []), throwsA(isA<BackupException>()));
       expect(() => Backup.decode('{"format":"other"}', songs: const []), throwsA(isA<BackupException>()));
-      expect(() => Backup.decode('{"format":"biga-backup","version":99}', songs: const []),
-          throwsA(isA<BackupException>()));
+      expect(
+        () => Backup.decode('{"format":"biga-backup","version":99}', songs: const []),
+        throwsA(isA<BackupException>()),
+      );
     });
   });
 

@@ -28,8 +28,11 @@ class _BookmarksSheet extends ConsumerWidget {
 
     Future<void> add() async {
       final at = handler.positionNow;
-      final name = await promptText(context,
-          title: 'Bookmark at ${formatDuration(at)}', initial: 'Bookmark at ${formatDuration(at)}');
+      final name = await promptText(
+        context,
+        title: 'Bookmark at ${formatDuration(at)}',
+        initial: 'Bookmark at ${formatDuration(at)}',
+      );
       if (name == null) return;
       notifier.addBookmark(song.id, at, name.trim().isEmpty ? 'Bookmark at ${formatDuration(at)}' : name.trim());
     }
@@ -43,62 +46,76 @@ class _BookmarksSheet extends ConsumerWidget {
 
     return SafeArea(
       top: false,
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(28, 0, 20, 4),
-          child: Text('Bookmarks', style: tt.headlineMedium),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(28, 0, 28, 12),
-          child: Text(song.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodyMedium),
-        ),
-        if (isCurrent)
-          SheetAction(icon: Icons.bookmark_add_rounded, label: 'Bookmark this moment', color: accent, onTap: add),
-        if (marks.isEmpty)
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(28, 16, 28, 24),
-            child: Text(
-              isCurrent
-                  ? 'Save a spot in a podcast, audiobook or long mix and come back to it any time.'
-                  : 'Play this track to add bookmarks.',
-              style: tt.bodyLarge,
-            ),
-          )
-        else
-          Flexible(
-            child: ListView(shrinkWrap: true, children: [
-              for (final b in marks)
-                Dismissible(
-                  key: ValueKey('bm-${b.createdMs}'),
-                  direction: DismissDirection.endToStart,
-                  background: Container(
-                    alignment: Alignment.centerRight,
-                    padding: const EdgeInsets.only(right: 28),
-                    color: BigaColors.danger.withValues(alpha: 0.16),
-                    child: Icon(Icons.delete_outline_rounded, color: BigaColors.danger),
-                  ),
-                  onDismissed: (_) => notifier.removeBookmark(song.id, b.createdMs),
-                  child: Pressable(
-                    onTap: () => jump(b),
-                    scale: 0.985,
-                    semanticLabel: '${b.label}, ${formatDuration(b.position)}',
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-                      child: Row(children: [
-                        Icon(Icons.bookmark_rounded, color: accent),
-                        const SizedBox(width: 18),
-                        Expanded(
-                          child: Text(b.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleMedium),
-                        ),
-                        Text(formatDuration(b.position), style: tt.bodyMedium),
-                      ]),
-                    ),
-                  ),
-                ),
-            ]),
+            padding: const EdgeInsets.fromLTRB(28, 0, 20, 4),
+            child: Text('Bookmarks', style: tt.headlineMedium),
           ),
-        const SizedBox(height: 12),
-      ]),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(28, 0, 28, 12),
+            child: Text(song.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodyMedium),
+          ),
+          if (isCurrent)
+            SheetAction(icon: Icons.bookmark_add_rounded, label: 'Bookmark this moment', color: accent, onTap: add),
+          if (marks.isEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(28, 16, 28, 24),
+              child: Text(
+                isCurrent
+                    ? 'Save a spot in a podcast, audiobook or long mix and come back to it any time.'
+                    : 'Play this track to add bookmarks.',
+                style: tt.bodyLarge,
+              ),
+            )
+          else
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final b in marks)
+                    Dismissible(
+                      key: ValueKey('bm-${b.createdMs}'),
+                      direction: DismissDirection.endToStart,
+                      background: Container(
+                        alignment: Alignment.centerRight,
+                        padding: const EdgeInsets.only(right: 28),
+                        color: BigaColors.danger.withValues(alpha: 0.16),
+                        child: Icon(Icons.delete_outline_rounded, color: BigaColors.danger),
+                      ),
+                      onDismissed: (_) => notifier.removeBookmark(song.id, b.createdMs),
+                      child: Pressable(
+                        onTap: () => jump(b),
+                        scale: 0.985,
+                        semanticLabel: '${b.label}, ${formatDuration(b.position)}',
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
+                          child: Row(
+                            children: [
+                              Icon(Icons.bookmark_rounded, color: accent),
+                              const SizedBox(width: 18),
+                              Expanded(
+                                child: Text(
+                                  b.label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: tt.titleMedium,
+                                ),
+                              ),
+                              Text(formatDuration(b.position), style: tt.bodyMedium),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 12),
+        ],
+      ),
     );
   }
 }

@@ -22,14 +22,31 @@ class SectionHeader extends ConsumerWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Expanded(child: Text(title, style: tt.headlineMedium, maxLines: 1, overflow: TextOverflow.ellipsis)),
+          Expanded(
+            flex: 3,
+            child: Text(title, style: tt.headlineMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
+          ),
           if (onViewAll != null)
-            Pressable(
-              onTap: onViewAll,
-              semanticLabel: 'View all $title',
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Text('View all', style: tt.titleMedium!.copyWith(color: accent, fontWeight: FontWeight.w600)),
+            Flexible(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Pressable(
+                  onTap: onViewAll,
+                  semanticLabel: 'View all $title',
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 32),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          'View all',
+                          style: tt.titleMedium!.copyWith(color: accent, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
         ],
@@ -48,17 +65,22 @@ class Eyebrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.labelMedium!.copyWith(color: color);
-    return Row(mainAxisSize: MainAxisSize.min, children: [
-      if (dot) ...[
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(color: style.color, shape: BoxShape.circle),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (dot) ...[
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(color: style.color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 14),
+        ],
+        Flexible(
+          child: Text(text.toUpperCase(), style: style, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
-        const SizedBox(width: 14),
       ],
-      Text(text.toUpperCase(), style: style),
-    ]);
+    );
   }
 }
 
@@ -120,27 +142,30 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 48),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainer,
-              borderRadius: BorderRadius.circular(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainer,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Icon(icon, color: BigaColors.textMuted, size: 32),
             ),
-            child: Icon(icon, color: BigaColors.textMuted, size: 32),
-          ),
-          const SizedBox(height: 24),
-          Text(title, style: tt.headlineSmall, textAlign: TextAlign.center),
-          const SizedBox(height: 10),
-          Text(message, style: tt.bodyMedium!.copyWith(height: 1.5), textAlign: TextAlign.center),
-          if (actions.isNotEmpty) ...[
-            const SizedBox(height: 28),
-            Wrap(spacing: 12, runSpacing: 12, alignment: WrapAlignment.center, children: actions),
+            const SizedBox(height: 24),
+            Text(title, style: tt.headlineSmall, textAlign: TextAlign.center),
+            const SizedBox(height: 10),
+            Text(message, style: tt.bodyMedium!.copyWith(height: 1.5), textAlign: TextAlign.center),
+            if (actions.isNotEmpty) ...[
+              const SizedBox(height: 28),
+              Wrap(spacing: 12, runSpacing: 12, alignment: WrapAlignment.center, children: actions),
+            ],
           ],
-        ]),
+        ),
       ),
     );
   }
@@ -215,24 +240,28 @@ class BigaBackBar extends StatelessWidget implements PreferredSizeWidget {
       bottom: false,
       child: SizedBox(
         height: 64,
-        child: Row(children: [
-          const SizedBox(width: 8),
-          BigaIconButton(
-            icon: Icons.arrow_back_rounded,
-            tooltip: 'Back',
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
-          Expanded(
-            child: Text(title ?? '',
+        child: Row(
+          children: [
+            const SizedBox(width: 8),
+            BigaIconButton(
+              icon: Icons.arrow_back_rounded,
+              tooltip: 'Back',
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
+            Expanded(
+              child: Text(
+                title ?? '',
                 style: Theme.of(context).textTheme.titleMedium,
                 textAlign: TextAlign.center,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis),
-          ),
-          ...actions,
-          if (actions.isEmpty) const SizedBox(width: 56),
-          const SizedBox(width: 8),
-        ]),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            ...actions,
+            if (actions.isEmpty) const SizedBox(width: 56),
+            const SizedBox(width: 8),
+          ],
+        ),
       ),
     );
   }

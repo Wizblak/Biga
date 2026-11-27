@@ -57,15 +57,14 @@ class GroupListPage extends ConsumerWidget {
           else
             SliverFixedExtentList(
               itemExtent: 84,
-              delegate: SliverChildBuilderDelegate(
-                (context, i) {
-                  final g = groups[i];
-                  return _GroupTile(group: g, kind: kind, accent: accent);
-                },
-                childCount: groups.length,
-              ),
+              delegate: SliverChildBuilderDelegate((context, i) {
+                final g = groups[i];
+                return _GroupTile(group: g, kind: kind, accent: accent);
+              }, childCount: groups.length),
             ),
-          SliverToBoxAdapter(child: SizedBox(height: shellBottomPadding(context, hasSong: hasSong))),
+          SliverToBoxAdapter(
+            child: SizedBox(height: shellBottomPadding(context, hasSong: hasSong)),
+          ),
         ],
       ),
     );
@@ -82,36 +81,39 @@ class _GroupTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final bg = Theme.of(context).scaffoldBackgroundColor;
-    final detail = [
-      if (group.detail.isNotEmpty) group.detail,
-      plural(group.songs.length, 'song'),
-    ].join('  ·  ');
+    final detail = [if (group.detail.isNotEmpty) group.detail, plural(group.songs.length, 'song')].join('  ·  ');
     return Pressable(
       onTap: () => openSongList(context, group.name, group.songs),
       scale: 0.985,
       semanticLabel: group.name,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: BigaSpace.gutter - 4),
-        child: Row(children: [
-          if (kind == GroupKind.genres)
-            Artwork(song: group.songs.first, size: 60, radius: 16, iconScale: 0.4)
-          else
-            Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(color: accentTint(accent, bg), borderRadius: BorderRadius.circular(16)),
-              child: Icon(Icons.folder_rounded, color: accent, size: 28),
+        child: Row(
+          children: [
+            if (kind == GroupKind.genres)
+              Artwork(song: group.songs.first, size: 60, radius: 16, iconScale: 0.4)
+            else
+              Container(
+                width: 60,
+                height: 60,
+                decoration: BoxDecoration(color: accentTint(accent, bg), borderRadius: BorderRadius.circular(16)),
+                child: Icon(Icons.folder_rounded, color: accent, size: 28),
+              ),
+            const SizedBox(width: 18),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(group.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleMedium),
+                  const SizedBox(height: 4),
+                  Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodyMedium),
+                ],
+              ),
             ),
-          const SizedBox(width: 18),
-          Expanded(
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(group.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleMedium),
-              const SizedBox(height: 4),
-              Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodyMedium),
-            ]),
-          ),
-          Icon(Icons.chevron_right_rounded, color: BigaColors.textFaint),
-        ]),
+            Icon(Icons.chevron_right_rounded, color: BigaColors.textFaint),
+          ],
+        ),
       ),
     );
   }

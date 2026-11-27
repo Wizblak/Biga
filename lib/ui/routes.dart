@@ -26,10 +26,7 @@ Route<T> bigaRoute<T>(BuildContext context, Widget page) {
         opacity: curved,
         child: SlideTransition(
           position: Tween(begin: const Offset(0, 0.04), end: Offset.zero).animate(curved),
-          child: FadeTransition(
-            opacity: Tween(begin: 1.0, end: 0.6).animate(out),
-            child: child,
-          ),
+          child: FadeTransition(opacity: Tween(begin: 1.0, end: 0.6).animate(out), child: child),
         ),
       );
     },
@@ -46,8 +43,10 @@ Route<void> nowPlayingRoute(BuildContext context) {
     transitionsBuilder: (context, anim, _, child) {
       final curved = CurvedAnimation(parent: anim, curve: BigaCurves.emphasized, reverseCurve: Curves.easeInCubic);
       return FadeTransition(
-        opacity: Tween(begin: 0.0, end: 1.0).animate(
-            CurvedAnimation(parent: anim, curve: const Interval(0, 0.6), reverseCurve: const Interval(0.3, 1))),
+        opacity: Tween(
+          begin: 0.0,
+          end: 1.0,
+        ).animate(CurvedAnimation(parent: anim, curve: const Interval(0, 0.6), reverseCurve: const Interval(0.3, 1))),
         child: SlideTransition(
           position: Tween(begin: const Offset(0, 0.22), end: Offset.zero).animate(curved),
           child: child,
@@ -71,11 +70,9 @@ void openPlaylist(BuildContext context, String playlistId) =>
 void openFavorites(BuildContext context) =>
     Navigator.of(context).push(bigaRoute(context, const PlaylistDetailScreen(playlistId: kFavoritesId)));
 
-void openSearch(BuildContext context) =>
-    Navigator.of(context).push(bigaRoute(context, const SearchScreen()));
+void openSearch(BuildContext context) => Navigator.of(context).push(bigaRoute(context, const SearchScreen()));
 
-void openSettings(BuildContext context) =>
-    Navigator.of(context).push(bigaRoute(context, const SettingsScreen()));
+void openSettings(BuildContext context) => Navigator.of(context).push(bigaRoute(context, const SettingsScreen()));
 
 void openSongList(BuildContext context, String title, List<Song> songs) =>
     Navigator.of(context).push(bigaRoute(context, SongListPage(title: title, songs: songs)));

@@ -5,19 +5,19 @@ enum MotionLevel { off, subtle, balanced, expressive }
 
 extension MotionLevelX on MotionLevel {
   String get label => switch (this) {
-        MotionLevel.off => 'Off',
-        MotionLevel.subtle => 'Subtle',
-        MotionLevel.balanced => 'Balanced',
-        MotionLevel.expressive => 'Expressive',
-      };
+    MotionLevel.off => 'Off',
+    MotionLevel.subtle => 'Subtle',
+    MotionLevel.balanced => 'Balanced',
+    MotionLevel.expressive => 'Expressive',
+  };
 
   /// Multiplier for decorative motion amplitude (float, parallax, glow).
   double get amplitude => switch (this) {
-        MotionLevel.off => 0,
-        MotionLevel.subtle => 0.5,
-        MotionLevel.balanced => 1,
-        MotionLevel.expressive => 1.5,
-      };
+    MotionLevel.off => 0,
+    MotionLevel.subtle => 0.5,
+    MotionLevel.balanced => 1,
+    MotionLevel.expressive => 1.5,
+  };
 }
 
 /// Motion tokens. Read with `Motion.of(context)`.
@@ -35,8 +35,7 @@ class Motion extends InheritedWidget {
   static bool reduced(BuildContext context) =>
       of(context).level == MotionLevel.off || MediaQuery.disableAnimationsOf(context);
 
-  static double amplitudeOf(BuildContext context) =>
-      reduced(context) ? 0 : of(context).level.amplitude;
+  static double amplitudeOf(BuildContext context) => reduced(context) ? 0 : of(context).level.amplitude;
 
   /// Scales a duration; returns zero when motion is reduced.
   static Duration d(BuildContext context, int ms) {

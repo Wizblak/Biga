@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +12,7 @@ import '../shell.dart';
 import '../widgets/artwork.dart';
 import '../widgets/common.dart';
 import '../widgets/pressable.dart';
+import '../widgets/song_tile.dart';
 import 'songs.dart';
 
 class ArtistsScreen extends ConsumerWidget {
@@ -45,17 +48,17 @@ class ArtistsScreen extends ConsumerWidget {
           )
         else
           SliverFixedExtentList(
-            itemExtent: 88,
-            delegate: SliverChildBuilderDelegate(
-              (context, i) {
-                final a = artists[i];
-                return Pressable(
-                  onTap: () => openArtist(context, a),
-                  scale: 0.985,
-                  semanticLabel: a.name,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: BigaSpace.gutter - 4),
-                    child: Row(children: [
+            itemExtent: math.max(88.0, titleSubtitleHeight(context) + 4 + 24),
+            delegate: SliverChildBuilderDelegate((context, i) {
+              final a = artists[i];
+              return Pressable(
+                onTap: () => openArtist(context, a),
+                scale: 0.985,
+                semanticLabel: a.name,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: BigaSpace.gutter - 4),
+                  child: Row(
+                    children: [
                       Artwork(song: a.cover, size: 64, radius: 32, iconScale: 0.36),
                       const SizedBox(width: 18),
                       Expanded(
@@ -67,20 +70,23 @@ class ArtistsScreen extends ConsumerWidget {
                             const SizedBox(height: 4),
                             Text(
                               '${plural(a.albums.length, 'album')}  ·  ${plural(a.songs.length, 'song')}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: tt.bodyMedium,
                             ),
                           ],
                         ),
                       ),
                       Icon(Icons.chevron_right_rounded, color: BigaColors.textFaint),
-                    ]),
+                    ],
                   ),
-                );
-              },
-              childCount: artists.length,
-            ),
+                ),
+              );
+            }, childCount: artists.length),
           ),
-        SliverToBoxAdapter(child: SizedBox(height: shellBottomPadding(context, hasSong: hasSong))),
+        SliverToBoxAdapter(
+          child: SizedBox(height: shellBottomPadding(context, hasSong: hasSong)),
+        ),
       ],
     );
   }

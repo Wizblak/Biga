@@ -41,7 +41,7 @@ Builds are signed with the Biga upload key, which is stored as the repository se
 
 ## Build it on your PC (Windows)
 
-This environment can't download the Android SDK, so the APK has to be built on your PC. The code passes `flutter analyze` and all 42 tests.
+This environment can't download the Android SDK, so the APK has to be built on your PC. The code passes `flutter analyze` and all 62 tests.
 
 1. Install **Flutter** (stable, 3.50 or newer), following https://docs.flutter.dev/get-started/install/windows/mobile. Install **Android Studio** too. It provides the Android SDK, and Flutter needs JDK 21 or newer.
 2. Open a terminal in this folder and run:
@@ -122,11 +122,29 @@ android/app/src/main/
   AndroidManifest.xml        permissions, playback service, Android Auto
   res/                       launcher icon (adaptive + themed), splash, notification icon
 assets/                      Manrope font (OFL), welcome image
-test/                        42 tests: LRC, lyrics, titles, genres, folders, search,
+test/                        62 tests: LRC, lyrics, titles, genres, folders, search,
                              library index (10k songs), stats, collections, bookmarks,
                              backup, settings, EQ presets, bass boost, crossfade,
-                             normalization, accent, light and dark themes
+                             normalization, accent, light and dark themes, and
+                             responsive checks (below)
 ```
+
+## Screen sizes and large fonts
+
+`test/responsive_test.dart` opens every screen and sheet on six sizes (320x568,
+360x640, 430x932, landscape 780x360, tablet 800x1280 and 1280x800) at 100%, 130%
+and 200% system font size, plus light mode with large in-app text. It fails on any
+overflow or layout error, and checks Android's 48dp touch-target rule.
+
+How the layouts adapt:
+- Body text follows the phone's font size fully. Big headings grow less, so 200%
+  stays readable without breaking layouts.
+- Song, artist and album rows, cards and the mini player get taller with the text.
+- Long names end with an ellipsis; sheets, empty states and the player scroll
+  when space runs out.
+- In landscape and on tablets the player puts the artwork on the left and the
+  controls on the right. On narrow phones the play button is a little smaller.
+- Every icon button is at least 48dp.
 
 ## Permissions
 

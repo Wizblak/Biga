@@ -109,9 +109,12 @@ class BigaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   int? get androidAudioSessionId => _player.androidAudioSessionId;
 
   void _wire() {
-    _player.playbackEventStream.listen(_broadcast, onError: (Object e, StackTrace _) {
-      _onPlaybackError();
-    });
+    _player.playbackEventStream.listen(
+      _broadcast,
+      onError: (Object e, StackTrace _) {
+        _onPlaybackError();
+      },
+    );
     _player.playingStream.listen((_) {
       _broadcast(_player.playbackEvent);
       _syncFadeTicker();
@@ -253,13 +256,7 @@ class BigaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     final continues = _player.hasNext || _player.loopMode != LoopMode.off;
     if (dur != null && continues && dur - pos < fadeMs) _fadeInArmed = true;
     if (_fadeInArmed && pos >= fadeMs && (dur == null || dur - pos >= fadeMs)) _fadeInArmed = false;
-    _fade = fadeFactor(
-      positionMs: pos,
-      durationMs: dur,
-      fadeMs: fadeMs,
-      continues: continues,
-      fadeIn: _fadeInArmed,
-    );
+    _fade = fadeFactor(positionMs: pos, durationMs: dur, fadeMs: fadeMs, continues: continues, fadeIn: _fadeInArmed);
     unawaited(_applyVolume());
   }
 
@@ -282,52 +279,54 @@ class BigaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   }
 
   MediaItem _toItem(Song s) => MediaItem(
-        id: s.id,
-        title: s.title,
-        artist: s.artist,
-        album: s.album,
-        duration: s.durationMs > 0 ? s.duration : null,
-      );
+    id: s.id,
+    title: s.title,
+    artist: s.artist,
+    album: s.album,
+    duration: s.durationMs > 0 ? s.duration : null,
+  );
 
   void _broadcast(PlaybackEvent event) {
     final playing = _player.playing;
-    playbackState.add(playbackState.value.copyWith(
-      controls: [
-        MediaControl.rewind,
-        MediaControl.skipToPrevious,
-        playing ? MediaControl.pause : MediaControl.play,
-        MediaControl.skipToNext,
-        MediaControl.fastForward,
-      ],
-      systemActions: const {
-        MediaAction.seek,
-        MediaAction.seekForward,
-        MediaAction.seekBackward,
-        MediaAction.stop,
-        MediaAction.setSpeed,
-        MediaAction.playFromMediaId,
-        MediaAction.playFromSearch,
-      },
-      androidCompactActionIndices: const [1, 2, 3],
-      processingState: const {
-        ProcessingState.idle: AudioProcessingState.idle,
-        ProcessingState.loading: AudioProcessingState.loading,
-        ProcessingState.buffering: AudioProcessingState.buffering,
-        ProcessingState.ready: AudioProcessingState.ready,
-        ProcessingState.completed: AudioProcessingState.completed,
-      }[_player.processingState]!,
-      playing: playing,
-      updatePosition: _player.position,
-      bufferedPosition: _player.bufferedPosition,
-      speed: _player.speed,
-      queueIndex: event.currentIndex,
-      repeatMode: switch (repeat.value) {
-        RepeatSetting.off => AudioServiceRepeatMode.none,
-        RepeatSetting.all => AudioServiceRepeatMode.all,
-        RepeatSetting.one => AudioServiceRepeatMode.one,
-      },
-      shuffleMode: shuffleOn.value ? AudioServiceShuffleMode.all : AudioServiceShuffleMode.none,
-    ));
+    playbackState.add(
+      playbackState.value.copyWith(
+        controls: [
+          MediaControl.rewind,
+          MediaControl.skipToPrevious,
+          playing ? MediaControl.pause : MediaControl.play,
+          MediaControl.skipToNext,
+          MediaControl.fastForward,
+        ],
+        systemActions: const {
+          MediaAction.seek,
+          MediaAction.seekForward,
+          MediaAction.seekBackward,
+          MediaAction.stop,
+          MediaAction.setSpeed,
+          MediaAction.playFromMediaId,
+          MediaAction.playFromSearch,
+        },
+        androidCompactActionIndices: const [1, 2, 3],
+        processingState: const {
+          ProcessingState.idle: AudioProcessingState.idle,
+          ProcessingState.loading: AudioProcessingState.loading,
+          ProcessingState.buffering: AudioProcessingState.buffering,
+          ProcessingState.ready: AudioProcessingState.ready,
+          ProcessingState.completed: AudioProcessingState.completed,
+        }[_player.processingState]!,
+        playing: playing,
+        updatePosition: _player.position,
+        bufferedPosition: _player.bufferedPosition,
+        speed: _player.speed,
+        queueIndex: event.currentIndex,
+        repeatMode: switch (repeat.value) {
+          RepeatSetting.off => AudioServiceRepeatMode.none,
+          RepeatSetting.all => AudioServiceRepeatMode.all,
+          RepeatSetting.one => AudioServiceRepeatMode.one,
+        },
+        shuffleMode: shuffleOn.value ? AudioServiceShuffleMode.all : AudioServiceShuffleMode.none,
+      ),
+    );
   }
 
   AudioSource _source(Song s) => AudioSource.uri(Uri.parse(s.uri), tag: s.id);
@@ -373,7 +372,10 @@ class BigaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   }
 
   /// Restores a saved session without starting playback.
-  Future<void> restore(List<Song> order, int index, Duration position, {
+  Future<void> restore(
+    List<Song> order,
+    int index,
+    Duration position, {
     required bool shuffle,
     required RepeatSetting repeatMode,
     List<Song>? original,
@@ -389,7 +391,10 @@ class BigaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   List<Song> get originalOrder => _original;
 
   List<Song> _shuffled(List<Song> list, {required Song? keepFirst}) {
-    final rest = [for (final s in list) if (s != keepFirst) s]..shuffle(math.Random());
+    final rest = [
+      for (final s in list)
+        if (s != keepFirst) s,
+    ]..shuffle(math.Random());
     return [?keepFirst, ...rest];
   }
 
@@ -466,7 +471,10 @@ class BigaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     final list = [...songs.value];
     if (index < 0 || index >= list.length) return;
     final removed = list.removeAt(index);
-    _original = [for (final s in _original) if (s.id != removed.id) s];
+    _original = [
+      for (final s in _original)
+        if (s.id != removed.id) s,
+    ];
     if (list.isEmpty) {
       await _load(const [], 0);
       return;
@@ -522,10 +530,10 @@ class BigaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
   @override
   Future<void> setRepeatMode(AudioServiceRepeatMode repeatMode) => setRepeat(switch (repeatMode) {
-        AudioServiceRepeatMode.one => RepeatSetting.one,
-        AudioServiceRepeatMode.none => RepeatSetting.off,
-        _ => RepeatSetting.all,
-      });
+    AudioServiceRepeatMode.one => RepeatSetting.one,
+    AudioServiceRepeatMode.none => RepeatSetting.off,
+    _ => RepeatSetting.all,
+  });
 
   @override
   Future<void> setShuffleMode(AudioServiceShuffleMode shuffleMode) async {
@@ -559,14 +567,14 @@ class BigaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
       MediaItem(id: id, title: title, displaySubtitle: subtitle, artUri: art, playable: false);
 
   MediaItem _playable(String list, Song s) => MediaItem(
-        id: 'p:$list|${s.id}',
-        title: s.title,
-        artist: s.artist,
-        album: s.album,
-        duration: s.durationMs > 0 ? s.duration : null,
-        artUri: _albumArtUri(s),
-        playable: true,
-      );
+    id: 'p:$list|${s.id}',
+    title: s.title,
+    artist: s.artist,
+    album: s.album,
+    duration: s.durationMs > 0 ? s.duration : null,
+    artUri: _albumArtUri(s),
+    playable: true,
+  );
 
   Uri? _albumArtUri(Song s) => (s.source == SongSource.device && s.albumId.isNotEmpty && s.albumId != '0')
       ? Uri.parse('content://media/external/audio/albumart/${s.albumId}')

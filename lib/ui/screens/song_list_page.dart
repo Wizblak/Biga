@@ -41,13 +41,18 @@ class SongListPage extends ConsumerWidget {
           SliverToBoxAdapter(child: PlayShuffleRow(songs: songs)),
           const SliverToBoxAdapter(child: SizedBox(height: 16)),
           SliverFixedExtentList(
-            itemExtent: kSongTileHeight,
+            itemExtent: songTileHeight(context),
             delegate: SliverChildBuilderDelegate(
-              (context, i) => SongTile(song: songs[i], onTap: () => handler.playSongs(songs, index: i)),
+              (context, i) => SongTile(
+                song: songs[i],
+                onTap: () => handler.playSongs(songs, index: i),
+              ),
               childCount: songs.length,
             ),
           ),
-          SliverToBoxAdapter(child: SizedBox(height: shellBottomPadding(context, hasSong: hasSong))),
+          SliverToBoxAdapter(
+            child: SizedBox(height: shellBottomPadding(context, hasSong: hasSong)),
+          ),
         ],
       ),
     );

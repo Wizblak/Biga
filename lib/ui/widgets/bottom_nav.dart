@@ -48,69 +48,87 @@ class BigaBottomNav extends ConsumerWidget {
       ),
       child: SizedBox(
         height: kNavBarHeight,
-        child: LayoutBuilder(builder: (context, c) {
-          final w = c.maxWidth / kNavDestinations.length;
-          const pillW = 64.0, pillH = 46.0;
-          return Stack(children: [
-            AnimatedPositioned(
-              duration: Motion.d(context, 420),
-              curve: BigaCurves.spring,
-              left: w * index + (w - pillW) / 2,
-              top: 14,
-              width: pillW,
-              height: pillH,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: accentTint(accent, bg).withValues(alpha: 1),
-                  borderRadius: BorderRadius.circular(18),
-                  boxShadow: [
-                    BoxShadow(color: accent.withValues(alpha: 0.22), blurRadius: 22, spreadRadius: -2),
-                  ],
-                ),
-              ),
-            ),
-            Row(children: [
-              for (var i = 0; i < kNavDestinations.length; i++)
-                Expanded(
-                  child: Semantics(
-                    selected: i == index,
-                    button: true,
-                    label: kNavDestinations[i].label,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () {
-                        if (i != index) Haptics.tap();
-                        onSelect(i);
-                      },
-                      child: Column(mainAxisAlignment: MainAxisAlignment.start, children: [
-                        const SizedBox(height: 24),
-                        AnimatedScale(
-                          scale: i == index ? 1.12 : 1,
-                          duration: Motion.d(context, 380),
-                          curve: BigaCurves.spring,
-                          child: Icon(
-                            i == index ? kNavDestinations[i].activeIcon : kNavDestinations[i].icon,
-                            color: i == index ? accent : BigaColors.textMuted,
-                            size: 27,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        AnimatedDefaultTextStyle(
-                          duration: Motion.d(context, 240),
-                          style: tt.bodySmall!.copyWith(
-                            fontSize: 13.5,
-                            fontWeight: i == index ? FontWeight.w700 : FontWeight.w500,
-                            color: i == index ? BigaColors.text : BigaColors.textMuted,
-                          ),
-                          child: Text(kNavDestinations[i].label, maxLines: 1),
-                        ),
-                      ]),
+        child: LayoutBuilder(
+          builder: (context, c) {
+            final w = c.maxWidth / kNavDestinations.length;
+            const pillW = 64.0, pillH = 46.0;
+            return Stack(
+              children: [
+                AnimatedPositioned(
+                  duration: Motion.d(context, 420),
+                  curve: BigaCurves.spring,
+                  left: w * index + (w - pillW) / 2,
+                  top: 14,
+                  width: pillW,
+                  height: pillH,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: accentTint(accent, bg).withValues(alpha: 1),
+                      borderRadius: BorderRadius.circular(18),
+                      boxShadow: [BoxShadow(color: accent.withValues(alpha: 0.22), blurRadius: 22, spreadRadius: -2)],
                     ),
                   ),
                 ),
-            ]),
-          ]);
-        }),
+                Row(
+                  children: [
+                    for (var i = 0; i < kNavDestinations.length; i++)
+                      Expanded(
+                        child: Semantics(
+                          selected: i == index,
+                          button: true,
+                          label: kNavDestinations[i].label,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
+                              if (i != index) Haptics.tap();
+                              onSelect(i);
+                            },
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                const SizedBox(height: 24),
+                                AnimatedScale(
+                                  scale: i == index ? 1.12 : 1,
+                                  duration: Motion.d(context, 380),
+                                  curve: BigaCurves.spring,
+                                  child: Icon(
+                                    i == index ? kNavDestinations[i].activeIcon : kNavDestinations[i].icon,
+                                    color: i == index ? accent : BigaColors.textMuted,
+                                    size: 27,
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                AnimatedDefaultTextStyle(
+                                  duration: Motion.d(context, 240),
+                                  style: tt.bodySmall!.copyWith(
+                                    fontSize: 13.5,
+                                    fontWeight: i == index ? FontWeight.w700 : FontWeight.w500,
+                                    color: i == index ? BigaColors.text : BigaColors.textMuted,
+                                  ),
+                                  // The bar has a fixed height, so its short labels grow only a
+                                  // little with large fonts and shrink to fit narrow phones.
+                                  child: MediaQuery.withClampedTextScaling(
+                                    maxScaleFactor: 1.25,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(kNavDestinations[i].label, maxLines: 1, softWrap: false),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

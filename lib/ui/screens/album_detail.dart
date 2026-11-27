@@ -21,15 +21,17 @@ class AlbumDetailScreen extends ConsumerWidget {
     final hasSong = ref.watch(currentSongProvider.select((s) => s != null));
     if (album == null) {
       return const Scaffold(
-        body: Column(children: [
-          BigaBackBar(),
-          Expanded(
-            child: EmptyState(
-              title: 'This album has been removed.',
-              message: 'Return to your collection to choose another album.',
+        body: Column(
+          children: [
+            BigaBackBar(),
+            Expanded(
+              child: EmptyState(
+                title: 'This album has been removed.',
+                message: 'Return to your collection to choose another album.',
+              ),
             ),
-          ),
-        ]),
+          ],
+        ),
       );
     }
     final handler = ref.read(audioHandlerProvider);
@@ -40,13 +42,15 @@ class AlbumDetailScreen extends ConsumerWidget {
         physics: const BouncingScrollPhysics(),
         slivers: [
           SliverToBoxAdapter(
-            child: BigaBackBar(actions: [
-              BigaIconButton(
-                icon: Icons.more_horiz_rounded,
-                tooltip: 'Album options',
-                onPressed: () => _albumOptions(context, ref),
-              ),
-            ]),
+            child: BigaBackBar(
+              actions: [
+                BigaIconButton(
+                  icon: Icons.more_horiz_rounded,
+                  tooltip: 'Album options',
+                  onPressed: () => _albumOptions(context, ref),
+                ),
+              ],
+            ),
           ),
           SliverToBoxAdapter(
             child: CollectionHeader(
@@ -59,7 +63,7 @@ class AlbumDetailScreen extends ConsumerWidget {
           SliverToBoxAdapter(child: PlayShuffleRow(songs: album.songs)),
           const SliverToBoxAdapter(child: SizedBox(height: 16)),
           SliverFixedExtentList(
-            itemExtent: kSongTileHeight,
+            itemExtent: songTileHeight(context),
             delegate: SliverChildBuilderDelegate(
               (context, i) => SongTile(
                 song: album.songs[i],
@@ -70,7 +74,9 @@ class AlbumDetailScreen extends ConsumerWidget {
               childCount: album.songs.length,
             ),
           ),
-          SliverToBoxAdapter(child: SizedBox(height: shellBottomPadding(context, hasSong: hasSong))),
+          SliverToBoxAdapter(
+            child: SizedBox(height: shellBottomPadding(context, hasSong: hasSong)),
+          ),
         ],
       ),
     );
@@ -80,9 +86,13 @@ class AlbumDetailScreen extends ConsumerWidget {
     final album = ref.read(libraryIndexProvider).albumsById[albumId];
     if (album == null) return;
     final handler = ref.read(audioHandlerProvider);
-    showBigaSheet(context, (ctx) => SafeArea(
-          top: false,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+    showBigaSheet(
+      context,
+      (ctx) => SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
             SheetAction(
               icon: Icons.playlist_play_rounded,
               label: 'Play next',
@@ -109,7 +119,9 @@ class AlbumDetailScreen extends ConsumerWidget {
               },
             ),
             const SizedBox(height: 12),
-          ]),
-        ));
+          ],
+        ),
+      ),
+    );
   }
 }
