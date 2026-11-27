@@ -167,9 +167,11 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                         ],
                       );
                     }
-                    // Portrait: the artwork takes the space the controls leave. On short
-                    // screens or with very large fonts the whole player scrolls instead.
-                    final minStage = 160 + _Stage.titleBlockHeight(context);
+                    // Portrait: like the original design, the artwork spans the width,
+                    // and the whole player scrolls when the screen is too short.
+                    const pad = BigaSpace.gutter + 8;
+                    final fullArt = math.min(c.maxWidth - pad * 2, 520.0);
+                    final minStage = fullArt + _Stage.titleBlockHeight(context) + 36;
                     final stageH = math.max(minStage, c.maxHeight - _topH - _controlsH);
                     return SingleChildScrollView(
                       physics: const ClampingScrollPhysics(),

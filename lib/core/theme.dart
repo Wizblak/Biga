@@ -82,7 +82,7 @@ abstract final class BigaRadii {
 }
 
 abstract final class BigaSpace {
-  static const gutter = 24.0;
+  static const gutter = 28.0;
   static const xs = 4.0;
   static const s = 8.0;
   static const m = 16.0;
@@ -138,11 +138,11 @@ ThemeData buildBigaTheme({
   );
 
   final textTheme = TextTheme(
-    displayLarge: t(64, FontWeight.w800, ls: -2.4, h: 1.0),
-    displayMedium: t(52, FontWeight.w800, ls: -2.0, h: 1.02),
-    displaySmall: t(44, FontWeight.w800, ls: -1.6, h: 1.05),
-    headlineLarge: t(36, FontWeight.w800, ls: -1.2, h: 1.1),
-    headlineMedium: t(30, FontWeight.w800, ls: -1.0, h: 1.12),
+    displayLarge: t(64, FontWeight.w700, ls: -2.2, h: 1.0),
+    displayMedium: t(52, FontWeight.w700, ls: -1.8, h: 1.02),
+    displaySmall: t(44, FontWeight.w700, ls: -1.4, h: 1.05),
+    headlineLarge: t(36, FontWeight.w700, ls: -1.0, h: 1.12),
+    headlineMedium: t(28, FontWeight.w700, ls: -0.8, h: 1.14),
     headlineSmall: t(24, FontWeight.w700, ls: -0.6, h: 1.15),
     titleLarge: t(20, FontWeight.w700, ls: -0.3),
     titleMedium: t(17, FontWeight.w700, ls: -0.2),

@@ -147,7 +147,7 @@ class HomeScreen extends ConsumerWidget {
                     : Column(
                         children: [
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(BigaSpace.gutter, 28, BigaSpace.gutter, 0),
+                            padding: const EdgeInsets.fromLTRB(BigaSpace.gutter, 40, BigaSpace.gutter, 0),
                             child: EntranceFade(
                               child: HeroCard(
                                 song: hero,
@@ -183,12 +183,7 @@ class HomeScreen extends ConsumerWidget {
 class _Header extends ConsumerWidget {
   const _Header();
 
-  static const _lines = [
-    'Stay a little.',
-    'Let the music speak.',
-    'Less noise. More music.',
-    'Your music. Beautifully yours.',
-  ];
+  static const _lines = ['Stay a little.', 'Let the music speak.', 'Less noise. More music.'];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -198,7 +193,7 @@ class _Header extends ConsumerWidget {
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(BigaSpace.gutter, 36, 12, 16),
+        padding: const EdgeInsets.fromLTRB(BigaSpace.gutter, 40, 12, 28),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -206,9 +201,12 @@ class _Header extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Biga', style: tt.displayMedium),
+                  Text('Biga', style: tt.displaySmall),
                   const SizedBox(height: 10),
-                  Text('${greetingFor(now)}. $line', style: tt.bodyLarge!.copyWith(color: BigaColors.textMuted)),
+                  Text(
+                    '${greetingFor(now)}. $line',
+                    style: tt.bodyLarge!.copyWith(color: BigaColors.textMuted, fontWeight: FontWeight.w400),
+                  ),
                 ],
               ),
             ),
@@ -267,7 +265,7 @@ class HeroCard extends ConsumerWidget {
           // Keep the hero card a sensible size on tablets and in landscape.
           constraints: const BoxConstraints(maxWidth: 520),
           child: AspectRatio(
-            aspectRatio: 0.98,
+            aspectRatio: 1.12,
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(BigaRadii.art),
@@ -370,7 +368,7 @@ class _CardRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final handler = ref.read(audioHandlerProvider);
     final tt = Theme.of(context).textTheme;
-    const w = 172.0;
+    const w = 196.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -424,7 +422,7 @@ class _AlbumRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final albums = ref.watch(libraryIndexProvider).albums.take(16).toList();
     final tt = Theme.of(context).textTheme;
-    const w = 172.0;
+    const w = 196.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
