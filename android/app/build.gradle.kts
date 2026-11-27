@@ -14,7 +14,7 @@ if (keyFile.exists()) keyFile.inputStream().use { keyProps.load(it) }
 
 android {
     namespace = "app.biga.player"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
