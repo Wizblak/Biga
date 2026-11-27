@@ -251,7 +251,7 @@ class _Stage extends ConsumerWidget {
   /// Room for a two-line title and the artist at the current font size.
   static double titleBlockHeight(BuildContext context) {
     final tt = Theme.of(context).textTheme;
-    return textLineHeight(context, tt.headlineLarge!) * 2 +
+    return textLineHeight(context, playerTitleStyle(tt)) * 2 +
         2 +
         math.max(48, textLineHeight(context, tt.titleMedium!)) +
         28;
@@ -311,7 +311,7 @@ class _Stage extends ConsumerWidget {
                           AnimatedDefaultTextStyle(
                             duration: d,
                             curve: curve,
-                            style: lyrics ? tt.titleLarge! : tt.headlineLarge!,
+                            style: lyrics ? tt.titleLarge! : playerTitleStyle(tt),
                             child: Text(song.title, maxLines: lyrics ? 1 : 2, overflow: TextOverflow.ellipsis),
                           ),
                           SizedBox(height: lyrics ? 0 : 2),
@@ -450,7 +450,7 @@ class _FloatingArtState extends ConsumerState<_FloatingArt> with SingleTickerPro
           );
         },
         child: AnimatedScale(
-          scale: playing || !widget.enabled ? 1 : 0.9,
+          scale: playing || !widget.enabled ? 1 : 0.97,
           duration: Motion.d(context, 600),
           curve: BigaCurves.spring,
           child: AnimatedContainer(
@@ -628,7 +628,7 @@ class _Controls extends ConsumerWidget {
     final accent = ref.watch(accentProvider);
     // Narrow phones get a slightly smaller play button so all five controls fit.
     final compact = MediaQuery.sizeOf(context).width < 370;
-    final playSize = compact ? 76.0 : 92.0;
+    final playSize = compact ? 76.0 : (MediaQuery.sizeOf(context).width >= 400 ? 100.0 : 92.0);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: compact ? 4 : 14),
       child: Row(
@@ -853,3 +853,11 @@ class _RenderSizeReporter extends RenderProxyBox {
     WidgetsBinding.instance.addPostFrameCallback((_) => onSize(s));
   }
 }
+
+/// The large song title on the player: big and a little lighter, as in 1.2.0.
+TextStyle playerTitleStyle(TextTheme tt) => tt.displaySmall!.copyWith(
+  fontSize: tt.displaySmall!.fontSize! * 0.92,
+  fontWeight: FontWeight.w600,
+  letterSpacing: -1.0,
+  height: 1.1,
+);

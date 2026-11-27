@@ -19,7 +19,7 @@ void main() {
   });
 
   for (final (name, size, scale) in [
-    ('c0-411', const Size(411, 891), 1.0),
+    ('c0-phone', const Size(480, 1047), 1.0),
     ('r1-320-200', const Size(320, 568), 2.0),
     ('r2-landscape', const Size(780, 360), 1.0),
     ('r3-tablet', const Size(800, 1280), 1.3),

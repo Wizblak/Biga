@@ -308,7 +308,7 @@ class HeroCard extends ConsumerWidget {
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 alignment: Alignment.bottomLeft,
-                                child: Text(headline, style: tt.displaySmall!.copyWith(height: 1.08, color: kOnImage)),
+                                child: Text(headline, style: tt.displayMedium!.copyWith(height: 1.08, color: kOnImage)),
                               ),
                             ),
                           ),
