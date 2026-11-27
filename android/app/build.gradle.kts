@@ -1,8 +1,16 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Release signing reads android/key.properties (never committed). Without it,
+// release builds fall back to the debug key so `flutter run --release` works.
+val keyProps = Properties()
+val keyFile = rootProject.file("key.properties")
+if (keyFile.exists()) keyFile.inputStream().use { keyProps.load(it) }
 
 android {
     namespace = "app.biga.player"
@@ -28,12 +36,6 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
-
-    // Release signing reads android/key.properties (never committed). Without it,
-    // release builds fall back to the debug key so `flutter run --release` works.
-    val keyProps = java.util.Properties()
-    val keyFile = rootProject.file("key.properties")
-    if (keyFile.exists()) keyFile.inputStream().use { keyProps.load(it) }
 
     signingConfigs {
         if (keyFile.exists()) {
