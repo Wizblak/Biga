@@ -1,0 +1,109 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../domain/library_index.dart';
+import '../domain/models.dart';
+import 'media_store.dart';
+
+/// Loads, caches and colors album art. One cache entry per album, so a
+/// 10,000-song library with 800 albums decodes at most 800 images.
+class ArtworkService {
+  ArtworkService({MediaStoreBridge media = const MediaStoreBridge()}) : _media = media; // ignore: prefer_initializing_formals
+
+  final MediaStoreBridge _media;
+  // Insertion-ordered map used as an LRU.
+  final _bytes = <String, Uint8List?>{};
+  final _pending = <String, Future<Uint8List?>>{};
+  final _colors = <String, Color?>{};
+  static const _maxEntries = 160;
+  Directory? _diskDir;
+
+  static String keyFor(Song s) => LibraryIndex.albumKeyOf(s);
+
+  Uint8List? peek(Song s) => _bytes[keyFor(s)];
+  bool known(Song s) => _bytes.containsKey(keyFor(s));
+
+  Future<Uint8List?> load(Song s) {
+    final key = keyFor(s);
+    if (_bytes.containsKey(key)) {
+      final v = _bytes.remove(key);
+      _bytes[key] = v; // mark as recently used
+      return SynchronousFuture(v);
+    }
+    return _pending.putIfAbsent(key, () async {
+      final data = await _media.artwork(s.uri);
+      _bytes[key] = (data == null || data.isEmpty) ? null : data;
+      while (_bytes.length > _maxEntries) {
+        _bytes.remove(_bytes.keys.first);
+      }
+      _pending.remove(key);
+      return _bytes[key];
+    });
+  }
+
+  /// A file copy of the artwork for the media notification and lock screen.
+  Future<Uri?> fileUri(Song s) async {
+    final data = await load(s);
+    if (data == null) return null;
+    _diskDir ??= await Directory('${(await getTemporaryDirectory()).path}/art').create(recursive: true);
+    final safe = keyFor(s).replaceAll(RegExp(r'[^a-zA-Z0-9]'), '_');
+    final f = File('${_diskDir!.path}/$safe.jpg');
+    if (!f.existsSync()) await f.writeAsBytes(data, flush: true);
+    return f.uri;
+  }
+
+  /// Dominant, usable accent color from the artwork, or null.
+  Future<Color?> color(Song s) async {
+    final key = keyFor(s);
+    if (_colors.containsKey(key)) return _colors[key];
+    final data = await load(s);
+    Color? c;
+    if (data != null) {
+      try {
+        c = await dominantColor(data);
+      } catch (_) {
+        c = null;
+      }
+    }
+    _colors[key] = c;
+    return c;
+  }
+}
+
+/// Picks a vivid, mid-light color from a tiny downscale of [data].
+Future<Color?> dominantColor(Uint8List data) async {
+  final codec = await ui.instantiateImageCodec(data, targetWidth: 24, targetHeight: 24);
+  final frame = await codec.getNextFrame();
+  final bd = await frame.image.toByteData(format: ui.ImageByteFormat.rawRgba);
+  frame.image.dispose();
+  if (bd == null) return null;
+  return pickAccent(bd.buffer.asUint8List());
+}
+
+/// Buckets pixels by hue and returns the most populated vivid bucket's
+/// average, lifted so it reads on a near-black background. Exposed for tests.
+Color? pickAccent(Uint8List rgba) {
+  final buckets = List.generate(12, (_) => <HSLColor>[]);
+  for (var i = 0; i + 3 < rgba.length; i += 4) {
+    if (rgba[i + 3] < 128) continue;
+    final hsl = HSLColor.fromColor(Color.fromARGB(255, rgba[i], rgba[i + 1], rgba[i + 2]));
+    if (hsl.saturation < 0.18 || hsl.lightness < 0.12 || hsl.lightness > 0.92) continue;
+    buckets[(hsl.hue / 30).floor() % 12].add(hsl);
+  }
+  buckets.sort((a, b) => b.length.compareTo(a.length));
+  final best = buckets.first;
+  if (best.length < 6) return null;
+  double h = 0, s = 0;
+  for (final c in best) {
+    h += c.hue;
+    s += c.saturation;
+  }
+  h /= best.length;
+  s /= best.length;
+  return HSLColor.fromAHSL(1, h, s.clamp(0.35, 0.65), 0.74).toColor();
+}
