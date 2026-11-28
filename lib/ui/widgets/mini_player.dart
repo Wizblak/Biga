@@ -50,27 +50,27 @@ class MiniPlayer extends ConsumerWidget {
                   scale: 0.98,
                   semanticLabel: 'Open now playing',
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(30),
+                    borderRadius: BorderRadius.circular(24),
                     child: BackdropFilter(
                       filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
                       child: Container(
                         height: miniPlayerHeight(context),
                         decoration: BoxDecoration(
                           color: raised.withValues(alpha: 0.86),
-                          borderRadius: BorderRadius.circular(30),
+                          borderRadius: BorderRadius.circular(24),
                           border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
                         ),
                         child: Stack(
                           children: [
                             Padding(
-                              padding: const EdgeInsets.fromLTRB(14, 12, 10, 16),
+                              padding: const EdgeInsets.fromLTRB(12, 10, 8, 14),
                               child: Row(
                                 children: [
                                   Hero(
                                     tag: 'now-art',
-                                    child: Artwork(song: song, size: 58, radius: 16, iconScale: 0.5),
+                                    child: Artwork(song: song, size: 48, radius: 14, iconScale: 0.5),
                                   ),
-                                  const SizedBox(width: 16),
+                                  const SizedBox(width: 12),
                                   Expanded(
                                     child: AnimatedSwitcher(
                                       duration: Motion.d(context, 300),
@@ -105,7 +105,7 @@ class MiniPlayer extends ConsumerWidget {
                                         semanticLabel: playing ? 'Pause' : 'Play',
                                         child: Padding(
                                           padding: const EdgeInsets.all(12),
-                                          child: PlayPauseIcon(playing: playing, size: 30, color: BigaColors.text),
+                                          child: PlayPauseIcon(playing: playing, size: 26, color: BigaColors.text),
                                         ),
                                       );
                                     },
@@ -113,13 +113,13 @@ class MiniPlayer extends ConsumerWidget {
                                   BigaIconButton(
                                     icon: Icons.skip_next_rounded,
                                     tooltip: 'Next track',
-                                    size: 30,
+                                    size: 26,
                                     onPressed: handler.skipToNext,
                                   ),
                                 ],
                               ),
                             ),
-                            Positioned(left: 40, right: 40, bottom: 7, child: _MiniProgress(accent: accent)),
+                            Positioned(left: 36, right: 36, bottom: 6, child: _MiniProgress(accent: accent)),
                           ],
                         ),
                       ),
@@ -156,8 +156,8 @@ class _MiniProgress extends ConsumerWidget {
   }
 }
 
-/// The mini player is 86 tall, and grows when large fonts need the room.
+/// The mini player is 72 tall, and grows when large fonts need the room.
 double miniPlayerHeight(BuildContext context) {
-  final needed = titleSubtitleHeight(context) + 4 + 28 + 8;
-  return needed > 86 ? needed : 86;
+  final needed = titleSubtitleHeight(context) + 4 + 24 + 8;
+  return needed > 72 ? needed : 72;
 }

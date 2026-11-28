@@ -21,7 +21,7 @@ import '../widgets/pressable.dart';
 import 'equalizer_sheet.dart';
 import 'playback_sheet.dart';
 
-const kAppVersion = '2.1.3';
+const kAppVersion = '2.1.4';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});

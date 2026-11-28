@@ -18,7 +18,7 @@ class SectionHeader extends ConsumerWidget {
     final accent = ref.watch(accentProvider);
     final tt = Theme.of(context).textTheme;
     return Padding(
-      padding: padding ?? const EdgeInsets.fromLTRB(BigaSpace.gutter, BigaSpace.xl, BigaSpace.gutter - 8, BigaSpace.m),
+      padding: padding ?? const EdgeInsets.fromLTRB(BigaSpace.gutter, 24, BigaSpace.gutter - 8, 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -41,7 +41,7 @@ class SectionHeader extends ConsumerWidget {
                         fit: BoxFit.scaleDown,
                         child: Text(
                           'View all',
-                          style: tt.titleMedium!.copyWith(color: accent, fontWeight: FontWeight.w600),
+                          style: tt.titleSmall!.copyWith(color: accent, fontWeight: FontWeight.w600),
                         ),
                       ),
                     ),
@@ -102,7 +102,7 @@ class PillChip extends ConsumerWidget {
       child: AnimatedContainer(
         duration: Motion.d(context, 260),
         curve: BigaCurves.standard,
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
         decoration: BoxDecoration(
           color: selected ? accent : surface,
           borderRadius: BorderRadius.circular(BigaRadii.chip),

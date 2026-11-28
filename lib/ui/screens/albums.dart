@@ -48,7 +48,7 @@ class AlbumsScreen extends ConsumerWidget {
               builder: (context, constraints) {
                 // Square art plus two text lines that grow with the font size.
                 const spacing = 16.0;
-                final columns = ((constraints.crossAxisExtent + spacing) / (220 + spacing)).ceil().clamp(2, 8);
+                final columns = ((constraints.crossAxisExtent + spacing) / (160 + spacing)).ceil().clamp(2, 8);
                 final tileWidth = (constraints.crossAxisExtent - spacing * (columns - 1)) / columns;
                 return SliverGrid(
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(

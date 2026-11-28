@@ -9,12 +9,12 @@ import '../sheets.dart';
 import 'artwork.dart';
 import 'pressable.dart';
 
-const kSongTileHeight = 76.0;
+const kSongTileHeight = 72.0;
 
 /// Row height that grows with the phone's font size, so two lines of text
 /// always fit. Lists pass it as `itemExtent` to stay fast.
 double songTileHeight(BuildContext context) {
-  final needed = titleSubtitleHeight(context) + 4 + 24;
+  final needed = titleSubtitleHeight(context) + 2 + 16;
   return needed > kSongTileHeight ? needed : kSongTileHeight;
 }
 
@@ -77,20 +77,20 @@ class SongTile extends ConsumerWidget {
               if (showArt) ...[
                 Stack(
                   children: [
-                    Artwork(song: song, size: 54, radius: 14, iconScale: 0.42),
+                    Artwork(song: song, size: 56, radius: 12, iconScale: 0.42),
                     if (isCurrent)
                       Positioned.fill(
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             color: BigaColors.background.withValues(alpha: 0.45),
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Center(child: WaveMark(size: 24, color: accent)),
+                          child: Center(child: WaveMark(size: 20, color: accent)),
                         ),
                       ),
                   ],
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 14),
               ],
               Expanded(
                 child: Column(
@@ -103,7 +103,7 @@ class SongTile extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                       style: tt.titleMedium!.copyWith(color: isCurrent ? accent : null),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     Text(
                       subtitle ?? '${song.artist}  ·  ${formatDuration(song.duration)}',
                       maxLines: 1,
@@ -117,7 +117,7 @@ class SongTile extends ConsumerWidget {
                   BigaIconButton(
                     icon: Icons.more_vert_rounded,
                     tooltip: 'Options for ${song.title}',
-                    size: 22,
+                    size: 20,
                     color: BigaColors.textMuted,
                     onPressed: () => showSongOptions(context, song),
                   ),

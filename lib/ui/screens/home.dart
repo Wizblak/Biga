@@ -147,7 +147,7 @@ class HomeScreen extends ConsumerWidget {
                     : Column(
                         children: [
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(BigaSpace.gutter, 40, BigaSpace.gutter, 0),
+                            padding: const EdgeInsets.fromLTRB(BigaSpace.gutter, 20, BigaSpace.gutter, 0),
                             child: EntranceFade(
                               child: HeroCard(
                                 song: hero,
@@ -193,7 +193,7 @@ class _Header extends ConsumerWidget {
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(BigaSpace.gutter, 40, 12, 28),
+        padding: const EdgeInsets.fromLTRB(BigaSpace.gutter, 24, 12, 16),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -202,7 +202,7 @@ class _Header extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Biga', style: tt.displaySmall),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 4),
                   Text(
                     '${greetingFor(now)}. $line',
                     style: tt.bodyLarge!.copyWith(color: BigaColors.textMuted, fontWeight: FontWeight.w400),
@@ -211,19 +211,19 @@ class _Header extends ConsumerWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: const EdgeInsets.only(top: 0),
               child: Row(
                 children: [
                   BigaIconButton(
                     icon: Icons.search_rounded,
                     tooltip: 'Search music',
-                    size: 30,
+                    size: 24,
                     onPressed: () => openSearch(context),
                   ),
                   BigaIconButton(
                     icon: Icons.tune_rounded,
                     tooltip: 'Settings',
-                    size: 30,
+                    size: 24,
                     onPressed: () => openSettings(context),
                   ),
                 ],
@@ -265,7 +265,7 @@ class HeroCard extends ConsumerWidget {
           // Keep the hero card a sensible size on tablets and in landscape.
           constraints: const BoxConstraints(maxWidth: 520),
           child: AspectRatio(
-            aspectRatio: 1.12,
+            aspectRatio: 1.45,
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(BigaRadii.art),
@@ -291,14 +291,14 @@ class HeroCard extends ConsumerWidget {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(28, 30, 22, 26),
+                      padding: const EdgeInsets.fromLTRB(20, 18, 16, 16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
                               Expanded(child: Eyebrow(eyebrow, dot: true, color: kOnImage.withValues(alpha: 0.82))),
-                              Icon(Icons.north_east_rounded, color: kOnImage.withValues(alpha: 0.82), size: 28),
+                              Icon(Icons.north_east_rounded, color: kOnImage.withValues(alpha: 0.82), size: 20),
                             ],
                           ),
                           // The headline shrinks to fit instead of pushing the play button out.
@@ -308,11 +308,11 @@ class HeroCard extends ConsumerWidget {
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 alignment: Alignment.bottomLeft,
-                                child: Text(headline, style: tt.displayMedium!.copyWith(height: 1.08, color: kOnImage)),
+                                child: Text(headline, style: tt.headlineLarge!.copyWith(height: 1.1, color: kOnImage)),
                               ),
                             ),
                           ),
-                          const SizedBox(height: 22),
+                          const SizedBox(height: 12),
                           Row(
                             children: [
                               Expanded(
@@ -329,8 +329,8 @@ class HeroCard extends ConsumerWidget {
                                 scale: 0.9,
                                 semanticLabel: 'Play ${song.title}',
                                 child: Container(
-                                  width: 72,
-                                  height: 72,
+                                  width: 52,
+                                  height: 52,
                                   decoration: BoxDecoration(
                                     color: BigaColors.playButton,
                                     shape: BoxShape.circle,
@@ -338,7 +338,7 @@ class HeroCard extends ConsumerWidget {
                                       BoxShadow(color: Color(0x40000000), blurRadius: 20, offset: Offset(0, 8)),
                                     ],
                                   ),
-                                  child: Icon(Icons.play_arrow_rounded, size: 38, color: BigaColors.onPlayButton),
+                                  child: Icon(Icons.play_arrow_rounded, size: 28, color: BigaColors.onPlayButton),
                                 ),
                               ),
                             ],
@@ -368,19 +368,19 @@ class _CardRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final handler = ref.read(audioHandlerProvider);
     final tt = Theme.of(context).textTheme;
-    const w = 196.0;
+    const w = 140.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(title: title, onViewAll: onViewAll ?? () => openSongList(context, title, allSongs)),
         SizedBox(
-          height: w + 14 + 4 + titleSubtitleHeight(context) + 4,
+          height: w + 8 + 4 + titleSubtitleHeight(context) + 4,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: BigaSpace.gutter),
             itemCount: songs.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 16),
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, i) {
               final s = songs[i];
               return Pressable(
@@ -399,8 +399,8 @@ class _CardRow extends ConsumerWidget {
                         ),
                         child: Artwork(song: s, size: w, radius: BigaRadii.card),
                       ),
-                      const SizedBox(height: 14),
-                      Text(s.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleMedium),
+                      const SizedBox(height: 8),
+                      Text(s.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleSmall),
                       const SizedBox(height: 4),
                       Text(s.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodyMedium),
                     ],
@@ -422,19 +422,19 @@ class _AlbumRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final albums = ref.watch(libraryIndexProvider).albums.take(16).toList();
     final tt = Theme.of(context).textTheme;
-    const w = 196.0;
+    const w = 140.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(title: 'A home for every album', onViewAll: () => ref.read(tabIndexProvider.notifier).set(2)),
         SizedBox(
-          height: w + 14 + 4 + titleSubtitleHeight(context) + 4,
+          height: w + 8 + 4 + titleSubtitleHeight(context) + 4,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: BigaSpace.gutter),
             itemCount: albums.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 16),
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, i) {
               final a = albums[i];
               return Pressable(
@@ -446,8 +446,8 @@ class _AlbumRow extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Artwork(song: a.cover, size: w, radius: BigaRadii.card),
-                      const SizedBox(height: 14),
-                      Text(a.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleMedium),
+                      const SizedBox(height: 8),
+                      Text(a.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleSmall),
                       const SizedBox(height: 4),
                       Text(a.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodyMedium),
                     ],

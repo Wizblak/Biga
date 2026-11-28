@@ -9,7 +9,7 @@ import '../library_actions.dart';
 import '../routes.dart';
 import '../sheets.dart';
 import '../shell.dart';
-import '../widgets/collection_header.dart';
+import '../../domain/models.dart';
 import '../widgets/common.dart';
 import '../widgets/pressable.dart';
 import '../widgets/song_tile.dart';
@@ -28,7 +28,7 @@ class TabTitle extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(BigaSpace.gutter, 36, 12, 20),
+        padding: const EdgeInsets.fromLTRB(BigaSpace.gutter, 24, 12, 12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -38,21 +38,21 @@ class TabTitle extends StatelessWidget {
                 children: [
                   Text(title, style: tt.displaySmall),
                   if (subtitle != null) ...[
-                    const SizedBox(height: 8),
-                    Text(subtitle!, style: tt.bodyLarge!.copyWith(color: BigaColors.textMuted)),
+                    const SizedBox(height: 4),
+                    Text(subtitle!, style: tt.bodyMedium!.copyWith(color: BigaColors.textMuted)),
                   ],
                 ],
               ),
             ),
             Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: EdgeInsets.zero,
               child: Row(
                 children: [
                   ...actions,
                   BigaIconButton(
                     icon: Icons.search_rounded,
                     tooltip: 'Search music',
-                    size: 28,
+                    size: 24,
                     onPressed: () => openSearch(context),
                   ),
                 ],
@@ -94,20 +94,7 @@ class SongsScreen extends ConsumerWidget {
         controller: controller,
         physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
         slivers: [
-          SliverToBoxAdapter(
-            child: TabTitle(
-              title: 'Songs',
-              subtitle: songs.isEmpty ? null : plural(songs.length, 'song'),
-              actions: [
-                BigaIconButton(
-                  icon: Icons.sort_rounded,
-                  tooltip: 'Sort songs',
-                  size: 28,
-                  onPressed: () => _pickSort(context, ref, sort),
-                ),
-              ],
-            ),
-          ),
+          SliverToBoxAdapter(child: TabTitle(title: 'Songs')),
           if (songs.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
@@ -121,7 +108,9 @@ class SongsScreen extends ConsumerWidget {
               ),
             )
           else ...[
-            SliverToBoxAdapter(child: PlayShuffleRow(songs: songs)),
+            SliverToBoxAdapter(
+              child: _SongsToolbar(songs: songs, onSort: () => _pickSort(context, ref, sort)),
+            ),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(BigaSpace.gutter, 18, BigaSpace.gutter, 0),
@@ -188,5 +177,47 @@ class SongsScreen extends ConsumerWidget {
         ),
       );
     });
+  }
+}
+
+/// One slim row: play all, shuffle, the song count and sort.
+class _SongsToolbar extends ConsumerWidget {
+  const _SongsToolbar({required this.songs, required this.onSort});
+  final List<Song> songs;
+  final VoidCallback onSort;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final handler = ref.read(audioHandlerProvider);
+    final tt = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(BigaSpace.gutter - 12, 0, BigaSpace.gutter - 12, 0),
+      child: Row(
+        children: [
+          BigaIconButton(
+            icon: Icons.play_circle_outline_rounded,
+            tooltip: 'Play all',
+            size: 26,
+            onPressed: () => handler.playSongs(songs),
+          ),
+          BigaIconButton(
+            icon: Icons.shuffle_rounded,
+            tooltip: 'Shuffle all',
+            size: 24,
+            onPressed: () => handler.playSongs(songs, shuffle: true),
+          ),
+          const Spacer(),
+          Flexible(
+            child: Text(
+              plural(songs.length, 'song'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: tt.bodyMedium!.copyWith(color: BigaColors.textMuted),
+            ),
+          ),
+          BigaIconButton(icon: Icons.swap_vert_rounded, tooltip: 'Sort songs', size: 24, onPressed: onSort),
+        ],
+      ),
+    );
   }
 }

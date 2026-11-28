@@ -48,7 +48,7 @@ class ArtistsScreen extends ConsumerWidget {
           )
         else
           SliverFixedExtentList(
-            itemExtent: math.max(88.0, titleSubtitleHeight(context) + 4 + 24),
+            itemExtent: math.max(72.0, titleSubtitleHeight(context) + 2 + 20),
             delegate: SliverChildBuilderDelegate((context, i) {
               final a = artists[i];
               return Pressable(
@@ -59,8 +59,8 @@ class ArtistsScreen extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: BigaSpace.gutter - 4),
                   child: Row(
                     children: [
-                      Artwork(song: a.cover, size: 64, radius: 32, iconScale: 0.36),
-                      const SizedBox(width: 18),
+                      Artwork(song: a.cover, size: 52, radius: 26, iconScale: 0.36),
+                      const SizedBox(width: 14),
                       Expanded(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,

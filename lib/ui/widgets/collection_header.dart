@@ -26,7 +26,7 @@ class PlayShuffleRow extends ConsumerWidget {
           duration: const Duration(milliseconds: 200),
           opacity: disabled ? 0.4 : 1,
           child: Container(
-            constraints: const BoxConstraints(minHeight: 56),
+            constraints: const BoxConstraints(minHeight: 48),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
               color: primary ? accent : Theme.of(context).colorScheme.surfaceContainer,
@@ -38,8 +38,8 @@ class PlayShuffleRow extends ConsumerWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 24, color: primary ? BigaColors.background : BigaColors.text),
-                const SizedBox(width: 10),
+                Icon(icon, size: 20, color: primary ? BigaColors.background : BigaColors.text),
+                const SizedBox(width: 8),
                 Flexible(
                   child: Text(
                     label,

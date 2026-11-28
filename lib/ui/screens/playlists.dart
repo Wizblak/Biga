@@ -36,7 +36,7 @@ class PlaylistsScreen extends ConsumerWidget {
               BigaIconButton(
                 icon: Icons.add_rounded,
                 tooltip: 'Create playlist',
-                size: 30,
+                size: 24,
                 onPressed: () => createPlaylistFlow(context, ref),
               ),
             ],
@@ -122,19 +122,19 @@ class _PlaylistRow extends ConsumerWidget {
         child: Row(
           children: [
             SizedBox(
-              width: 72,
-              height: 72,
+              width: 56,
+              height: 56,
               child: cover != null
-                  ? Artwork(song: cover, size: 72, radius: 20, iconScale: 0.36)
+                  ? Artwork(song: cover, size: 56, radius: 14, iconScale: 0.36)
                   : Container(
                       decoration: BoxDecoration(
                         color: accentTint(accent, Theme.of(context).scaffoldBackgroundColor),
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                      child: Icon(icon, color: accent, size: 30),
+                      child: Icon(icon, color: accent, size: 24),
                     ),
             ),
-            const SizedBox(width: 18),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

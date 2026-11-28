@@ -785,8 +785,9 @@ class _RenderSizeReporter extends RenderProxyBox {
 
 /// Player song title: 24 / medium / 28 line height, in the phone's own sans.
 TextStyle playerTitleStyle(TextTheme tt) {
-  final base = tt.headlineSmall!; // 24 at the standard in-app text size
+  final base = tt.headlineSmall!;
   return base.copyWith(
+    fontSize: 24 * _inAppScale(tt),
     fontFamily: 'Roboto',
     fontVariations: const [],
     fontWeight: FontWeight.w500,
@@ -798,6 +799,7 @@ TextStyle playerTitleStyle(TextTheme tt) {
 
 /// Player artist: 16 / regular at 70%.
 TextStyle playerArtistStyle(TextTheme tt) => tt.bodyLarge!.copyWith(
+  fontSize: 16 * _inAppScale(tt),
   fontFamily: 'Roboto',
   fontVariations: const [],
   fontWeight: FontWeight.w400,
@@ -813,3 +815,6 @@ TextStyle playerTimeStyle(TextTheme tt) => tt.bodyMedium!.copyWith(
   fontFeatures: const [FontFeature.tabularFigures()],
   color: _inkAt(0.8),
 );
+
+/// The in-app text size setting (1.0 at Standard), read from the theme.
+double _inAppScale(TextTheme tt) => tt.bodyMedium!.fontSize! / 14;

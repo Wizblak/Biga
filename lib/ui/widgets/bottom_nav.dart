@@ -21,7 +21,7 @@ const kNavDestinations = [
   NavDestination('Playlists', Icons.queue_music_outlined, Icons.queue_music_rounded),
 ];
 
-const kNavBarHeight = 92.0;
+const kNavBarHeight = 76.0;
 
 /// Custom bottom bar: a soft pill glides to the active tab and glows,
 /// the icon pops with a spring, and each change ticks a light haptic.
@@ -51,20 +51,20 @@ class BigaBottomNav extends ConsumerWidget {
         child: LayoutBuilder(
           builder: (context, c) {
             final w = c.maxWidth / kNavDestinations.length;
-            const pillW = 64.0, pillH = 46.0;
+            const pillW = 56.0, pillH = 40.0;
             return Stack(
               children: [
                 AnimatedPositioned(
                   duration: Motion.d(context, 420),
                   curve: BigaCurves.spring,
                   left: w * index + (w - pillW) / 2,
-                  top: 14,
+                  top: 8,
                   width: pillW,
                   height: pillH,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: accentTint(accent, bg).withValues(alpha: 1),
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(16),
                       boxShadow: [BoxShadow(color: accent.withValues(alpha: 0.22), blurRadius: 22, spreadRadius: -2)],
                     ),
                   ),
@@ -86,7 +86,7 @@ class BigaBottomNav extends ConsumerWidget {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.start,
                               children: [
-                                const SizedBox(height: 24),
+                                const SizedBox(height: 16),
                                 AnimatedScale(
                                   scale: i == index ? 1.12 : 1,
                                   duration: Motion.d(context, 380),
@@ -94,14 +94,14 @@ class BigaBottomNav extends ConsumerWidget {
                                   child: Icon(
                                     i == index ? kNavDestinations[i].activeIcon : kNavDestinations[i].icon,
                                     color: i == index ? accent : BigaColors.textMuted,
-                                    size: 27,
+                                    size: 24,
                                   ),
                                 ),
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 10),
                                 AnimatedDefaultTextStyle(
                                   duration: Motion.d(context, 240),
                                   style: tt.bodySmall!.copyWith(
-                                    fontSize: 13.5,
+                                    fontSize: 12,
                                     fontWeight: i == index ? FontWeight.w700 : FontWeight.w500,
                                     color: i == index ? BigaColors.text : BigaColors.textMuted,
                                   ),
