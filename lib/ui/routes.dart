@@ -56,7 +56,8 @@ Route<void> nowPlayingRoute(BuildContext context) {
   );
 }
 
-void openNowPlaying(BuildContext context) => Navigator.of(context, rootNavigator: true).push(nowPlayingRoute(context));
+Future<void> openNowPlaying(BuildContext context) =>
+    Navigator.of(context, rootNavigator: true).push<void>(nowPlayingRoute(context));
 
 void openAlbum(BuildContext context, Album album) =>
     Navigator.of(context).push(bigaRoute(context, AlbumDetailScreen(albumId: album.id)));

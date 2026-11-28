@@ -274,7 +274,9 @@ class BigaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   Future<void> _publishMediaItem(Song s) async {
     final item = _toItem(s);
     mediaItem.add(item);
-    final art = await artwork.fileUri(s);
+    // The cover (or Biga's own artwork when a song has none) for the
+    // notification, lock screen, car and watch.
+    final art = await artwork.fileUri(s) ?? await artwork.fallbackUri();
     if (art != null && current?.id == s.id) mediaItem.add(item.copyWith(artUri: art));
   }
 
@@ -286,17 +288,36 @@ class BigaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     duration: s.durationMs > 0 ? s.duration : null,
   );
 
+  // Spoken by TalkBack on the notification and lock screen.
+  static const _previousControl = MediaControl(
+    androidIcon: 'drawable/audio_service_skip_previous',
+    label: 'Previous track',
+    action: MediaAction.skipToPrevious,
+  );
+  static const _playControl = MediaControl(
+    androidIcon: 'drawable/audio_service_play_arrow',
+    label: 'Play',
+    action: MediaAction.play,
+  );
+  static const _pauseControl = MediaControl(
+    androidIcon: 'drawable/audio_service_pause',
+    label: 'Pause',
+    action: MediaAction.pause,
+  );
+  static const _nextControl = MediaControl(
+    androidIcon: 'drawable/audio_service_skip_next',
+    label: 'Next track',
+    action: MediaAction.skipToNext,
+  );
+
   void _broadcast(PlaybackEvent event) {
     final playing = _player.playing;
     playbackState.add(
       playbackState.value.copyWith(
-        controls: [
-          MediaControl.rewind,
-          MediaControl.skipToPrevious,
-          playing ? MediaControl.pause : MediaControl.play,
-          MediaControl.skipToNext,
-          MediaControl.fastForward,
-        ],
+        // The notification and lock screen show only previous, play/pause and
+        // next. Seeking and ±10s stay available to headsets, cars and watches
+        // through the system actions below.
+        controls: [_previousControl, playing ? _pauseControl : _playControl, _nextControl],
         systemActions: const {
           MediaAction.seek,
           MediaAction.seekForward,
@@ -306,7 +327,7 @@ class BigaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
           MediaAction.playFromMediaId,
           MediaAction.playFromSearch,
         },
-        androidCompactActionIndices: const [1, 2, 3],
+        androidCompactActionIndices: const [0, 1, 2],
         processingState: const {
           ProcessingState.idle: AudioProcessingState.idle,
           ProcessingState.loading: AudioProcessingState.loading,

@@ -58,6 +58,22 @@ class ArtworkService {
     return f.uri;
   }
 
+  Uri? _fallback;
+
+  /// Biga's own cover, used on the lock screen when a song has no artwork:
+  /// a warm gold gradient with the wave mark. Drawn once and kept on disk.
+  Future<Uri?> fallbackUri() async {
+    if (_fallback != null) return _fallback;
+    try {
+      _diskDir ??= await Directory('${(await getTemporaryDirectory()).path}/art').create(recursive: true);
+      final f = File('${_diskDir!.path}/biga_fallback_v1.png');
+      if (!f.existsSync()) await f.writeAsBytes(await renderFallbackArt(), flush: true);
+      return _fallback = f.uri;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Dominant, usable accent color from the artwork, or null.
   Future<Color?> color(Song s) async {
     final key = keyFor(s);
@@ -107,4 +123,40 @@ Color? pickAccent(Uint8List rgba) {
   h /= best.length;
   s /= best.length;
   return HSLColor.fromAHSL(1, h, s.clamp(0.35, 0.65), 0.74).toColor();
+}
+
+/// Draws the fallback cover as PNG bytes. Exposed for tests.
+Future<Uint8List> renderFallbackArt({int size = 512}) async {
+  final recorder = ui.PictureRecorder();
+  final canvas = ui.Canvas(recorder);
+  final rect = ui.Rect.fromLTWH(0, 0, size.toDouble(), size.toDouble());
+  canvas.drawRect(
+    rect,
+    ui.Paint()
+      ..shader = ui.Gradient.linear(
+        rect.topLeft,
+        rect.bottomRight,
+        const [ui.Color(0xFFB39370), ui.Color(0xFF6E5A45), ui.Color(0xFF221D19)],
+        const [0, 0.55, 1],
+      ),
+  );
+  // Five rounded bars: the Biga wave mark.
+  final bar = ui.Paint()..color = const ui.Color(0xEEF4EDE5);
+  final s = size / 512;
+  const heights = [70.0, 130.0, 190.0, 130.0, 70.0];
+  for (var i = 0; i < heights.length; i++) {
+    final cx = (196 + i * 30) * s;
+    final h = heights[i] * s;
+    canvas.drawRRect(
+      ui.RRect.fromRectAndRadius(
+        ui.Rect.fromCenter(center: ui.Offset(cx, size / 2), width: 14 * s, height: h),
+        ui.Radius.circular(7 * s),
+      ),
+      bar,
+    );
+  }
+  final image = await recorder.endRecording().toImage(size, size);
+  final png = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+  return png!.buffer.asUint8List();
 }

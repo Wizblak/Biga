@@ -41,7 +41,7 @@ Builds are signed with the Biga upload key, which is stored as the repository se
 
 ## Build it on your PC (Windows)
 
-This environment can't download the Android SDK, so the APK has to be built on your PC. The code passes `flutter analyze` and all 63 tests.
+This environment can't download the Android SDK, so the APK has to be built on your PC. The code passes `flutter analyze` and all 64 tests.
 
 1. Install **Flutter** (stable, 3.50 or newer), following https://docs.flutter.dev/get-started/install/windows/mobile. Install **Android Studio** too. It provides the Android SDK, and Flutter needs JDK 21 or newer.
 2. Open a terminal in this folder and run:
@@ -122,7 +122,7 @@ android/app/src/main/
   AndroidManifest.xml        permissions, playback service, Android Auto
   res/                       launcher icon (adaptive + themed), splash, notification icon
 assets/                      Manrope font (OFL), welcome image
-test/                        63 tests: LRC, lyrics, titles, genres, folders, search,
+test/                        64 tests: LRC, lyrics, titles, genres, folders, search,
                              library index (10k songs), stats, collections, bookmarks,
                              backup, settings, EQ presets, bass boost, crossfade,
                              normalization, accent, light and dark themes, and
@@ -145,6 +145,20 @@ How the layouts adapt:
 - In landscape and on tablets the player puts the artwork on the left and the
   controls on the right. On narrow phones the play button is a little smaller.
 - Every icon button is at least 48dp.
+
+## Lock screen and notification player
+
+Biga uses Android's MediaSession and MediaStyle notification, so the same
+controls show in the notification shade, on the lock screen, in the Quick
+Settings media player, and on Bluetooth, car and watch controls.
+- Only previous, play/pause and next are shown. Seeking and ±10s still work from
+  headsets, cars and watches.
+- Every song has a cover: its own art, or Biga's gold wave cover when it has none.
+  Covers are cached and downscaled to 512px.
+- Tapping the player opens Biga's full player.
+- On Android 12 and newer the system draws this player: it picks the colors from
+  the cover, sets the fonts and sizes, animates play/pause and the progress bar,
+  and reserves long-press for its own menu. Apps can't change those parts.
 
 ## Permissions
 

@@ -1,12 +1,17 @@
+import 'dart:async';
+
+import 'package:audio_service/audio_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/motion.dart';
 import '../state/providers.dart';
+import 'routes.dart';
 import 'screens/albums.dart';
 import 'screens/artists.dart';
 import 'screens/home.dart';
+import 'screens/now_playing.dart';
 import 'screens/playlists.dart';
 import 'screens/songs.dart';
 import 'widgets/bottom_nav.dart';
@@ -39,10 +44,20 @@ class _ShellState extends ConsumerState<Shell> {
     ref.read(audioHandlerProvider).errors.listen((msg) {
       if (mounted) showBigaSnack(context, msg);
     });
+    // Tapping the media notification or lock-screen player opens the full player.
+    _notificationTaps = AudioService.notificationClicked.where((clicked) => clicked).listen((_) {
+      final ctx = shellNavigatorKey.currentContext;
+      if (!mounted || ctx == null || !ctx.mounted) return;
+      if (NowPlayingScreen.isOpen || ref.read(currentSongProvider) == null) return;
+      openNowPlaying(ctx);
+    });
   }
+
+  StreamSubscription<bool>? _notificationTaps;
 
   @override
   void dispose() {
+    _notificationTaps?.cancel();
     for (final c in _scrollTops) {
       c.dispose();
     }

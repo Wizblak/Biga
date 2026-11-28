@@ -30,6 +30,10 @@ import 'sleep_timer_sheet.dart';
 class NowPlayingScreen extends ConsumerStatefulWidget {
   const NowPlayingScreen({super.key});
 
+  /// Whether the full player is on screen, so a notification tap doesn't open a second one.
+  static bool get isOpen => _openCount > 0;
+  static int _openCount = 0;
+
   @override
   ConsumerState<NowPlayingScreen> createState() => _NowPlayingScreenState();
 }
@@ -48,6 +52,18 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
   }
 
   double _dragDy = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    NowPlayingScreen._openCount++;
+  }
+
+  @override
+  void dispose() {
+    NowPlayingScreen._openCount--;
+    super.dispose();
+  }
 
   void _close() => Navigator.of(context).maybePop();
 

@@ -28,7 +28,15 @@ Future<void> main() async {
       config: const AudioServiceConfig(
         androidNotificationChannelId: 'app.biga.playback',
         androidNotificationChannelName: 'Biga playback',
+        androidNotificationChannelDescription: 'Song, artist and playback controls while music plays',
         androidNotificationIcon: 'drawable/ic_stat_biga',
+        // Neutral dark tint on older Android; Android 12+ colors the player
+        // from the album art itself.
+        notificationColor: Color(0xFF1A1714),
+        // Small cached covers keep the lock screen fast and light on battery.
+        artDownscaleWidth: 512,
+        artDownscaleHeight: 512,
+        preloadArtwork: true,
         androidNotificationOngoing: true,
         androidStopForegroundOnPause: true,
         fastForwardInterval: Duration(seconds: 10),

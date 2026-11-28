@@ -1,7 +1,7 @@
 name: biga
 description: "Biga, a premium offline music player for Android."
 publish_to: 'none'
-version: 2.1.4+20140
+version: 2.1.5+20150
 
 environment:
   sdk: ^3.14.0
