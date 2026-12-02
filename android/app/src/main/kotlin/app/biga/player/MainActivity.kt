@@ -26,8 +26,14 @@ import java.util.concurrent.Executors
  * album art and file tags. audio_service requires AudioServiceActivity.
  */
 class MainActivity : AudioServiceActivity() {
-    private val io = Executors.newFixedThreadPool(3)
-    private val main = Handler(Looper.getMainLooper())
+    companion object {
+        // Process-wide, never shut down: the Flutter engine outlives this
+        // activity while music plays in the background (app swiped away), and
+        // still asks for artwork and loudness for the next songs. A pool tied
+        // to the activity would reject that work and crash the app.
+        private val io = Executors.newFixedThreadPool(3)
+        private val main = Handler(Looper.getMainLooper())
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -54,11 +60,6 @@ class MainActivity : AudioServiceActivity() {
             }
     }
 
-    override fun onDestroy() {
-        io.shutdown()
-        super.onDestroy()
-    }
-
     private fun background(result: MethodChannel.Result, work: () -> Any?) {
         io.execute {
             try {
@@ -66,7 +67,8 @@ class MainActivity : AudioServiceActivity() {
                 main.post { result.success(value) }
             } catch (e: SecurityException) {
                 main.post { result.error("PERMISSION", "Music access was not granted.", null) }
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
+                // Includes OutOfMemoryError from a huge embedded cover.
                 main.post { result.error("FAILED", e.message, null) }
             }
         }
@@ -95,7 +97,7 @@ class MainActivity : AudioServiceActivity() {
         }
         val genres = genreMap()
         val rows = ArrayList<Map<String, Any?>>()
-        contentResolver.query(collection, projection.toTypedArray(), selection, null, null)?.use { c ->
+        applicationContext.contentResolver.query(collection, projection.toTypedArray(), selection, null, null)?.use { c ->
             val id = c.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
             val title = c.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
             val artist = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
@@ -138,7 +140,7 @@ class MainActivity : AudioServiceActivity() {
     private fun genreMap(): Map<Long, String> {
         val map = HashMap<Long, String>()
         try {
-            contentResolver.query(
+            applicationContext.contentResolver.query(
                 MediaStore.Audio.Genres.EXTERNAL_CONTENT_URI,
                 arrayOf(MediaStore.Audio.Genres._ID, MediaStore.Audio.Genres.NAME),
                 null, null, null,
@@ -146,7 +148,7 @@ class MainActivity : AudioServiceActivity() {
                 while (g.moveToNext()) {
                     val genreId = g.getLong(0)
                     val name = g.getString(1) ?: continue
-                    contentResolver.query(
+                    applicationContext.contentResolver.query(
                         MediaStore.Audio.Genres.Members.getContentUri("external", genreId),
                         arrayOf(MediaStore.Audio.Genres.Members.AUDIO_ID),
                         null, null, null,
@@ -170,7 +172,7 @@ class MainActivity : AudioServiceActivity() {
         val extractor = MediaExtractor()
         var codec: MediaCodec? = null
         try {
-            if (uri.scheme == "file") extractor.setDataSource(uri.path ?: return null) else extractor.setDataSource(this, uri, null)
+            if (uri.scheme == "file") extractor.setDataSource(uri.path ?: return null) else extractor.setDataSource(applicationContext, uri, null)
             var track = -1
             var format: MediaFormat? = null
             for (i in 0 until extractor.trackCount) {
@@ -269,7 +271,7 @@ class MainActivity : AudioServiceActivity() {
         var bitmap: Bitmap? = null
         if (uri.scheme == "content" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             bitmap = try {
-                contentResolver.loadThumbnail(uri, Size(size, size), null)
+                applicationContext.contentResolver.loadThumbnail(uri, Size(size, size), null)
             } catch (_: Exception) {
                 null
             }
@@ -277,7 +279,7 @@ class MainActivity : AudioServiceActivity() {
         if (bitmap == null) {
             val retriever = MediaMetadataRetriever()
             try {
-                if (uri.scheme == "file") retriever.setDataSource(uri.path ?: return null) else retriever.setDataSource(this, uri)
+                if (uri.scheme == "file") retriever.setDataSource(uri.path ?: return null) else retriever.setDataSource(applicationContext, uri)
                 val bytes = retriever.embeddedPicture ?: return null
                 bitmap = decodeScaled(bytes, size)
             } catch (_: Exception) {

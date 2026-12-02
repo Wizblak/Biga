@@ -41,7 +41,7 @@ class _ShellState extends ConsumerState<Shell> {
   @override
   void initState() {
     super.initState();
-    ref.read(audioHandlerProvider).errors.listen((msg) {
+    _errors = ref.read(audioHandlerProvider).errors.listen((msg) {
       if (mounted) showBigaSnack(context, msg);
     });
     // Tapping the media notification or lock-screen player opens the full player.
@@ -54,10 +54,12 @@ class _ShellState extends ConsumerState<Shell> {
   }
 
   StreamSubscription<bool>? _notificationTaps;
+  StreamSubscription<String>? _errors;
 
   @override
   void dispose() {
     _notificationTaps?.cancel();
+    _errors?.cancel();
     for (final c in _scrollTops) {
       c.dispose();
     }

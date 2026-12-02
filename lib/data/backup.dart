@@ -73,17 +73,17 @@ abstract final class Backup {
         if (mapId(e.key) != null) mapId(e.key)!: e.value,
     };
     final collections = Collections(
-      favorites: [
+      favorites: {
         for (final f in rawCollections.favorites)
           if (mapId(f) != null) mapId(f)!,
-      ],
+      }.toList(),
       playlists: [
         for (final p in rawCollections.playlists)
           p.copyWith(
-            songIds: [
+            songIds: {
               for (final s in p.songIds)
                 if (mapId(s) != null) mapId(s)!,
-            ],
+            }.toList(),
           ),
       ],
       playCounts: remap(rawCollections.playCounts),

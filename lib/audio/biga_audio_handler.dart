@@ -93,6 +93,7 @@ class BigaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
   List<Song> _original = const [];
   String? _lastStartedId;
+  String? _publishedId;
   int _consecutiveErrors = 0;
 
   Song? get current {
@@ -108,6 +109,13 @@ class BigaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   bool get isPlaying => _player.playing;
   int? get androidAudioSessionId => _player.androidAudioSessionId;
 
+  /// Fires when a song plays to its end: moving on to the next one, looping
+  /// with repeat one, or finishing the queue.
+  Stream<void> get songEnded => Rx.merge<void>([
+    _player.positionDiscontinuityStream.where((d) => d.reason == PositionDiscontinuityReason.autoAdvance),
+    _player.processingStateStream.where((s) => s == ProcessingState.completed),
+  ]);
+
   void _wire() {
     _player.playbackEventStream.listen(
       _broadcast,
@@ -119,12 +127,18 @@ class BigaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
       _broadcast(_player.playbackEvent);
       _syncFadeTicker();
     });
+    // just_audio repeats the index on every playback event (buffering,
+    // seeks, speed changes), so only act when the index or song changes.
+    // Otherwise the notification and lock screen are rebuilt constantly.
     _player.currentIndexStream.listen((i) {
       if (i == null) return;
-      currentIndex.add(i);
+      if (i != currentIndex.value) currentIndex.add(i);
       final s = current;
       if (s == null) return;
-      _publishMediaItem(s);
+      if (s.id != _publishedId) {
+        _publishedId = s.id;
+        unawaited(_publishMediaItem(s));
+      }
       if (s.id != _lastStartedId) {
         _lastStartedId = s.id;
         _consecutiveErrors = 0;
@@ -273,11 +287,19 @@ class BigaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
   Future<void> _publishMediaItem(Song s) async {
     final item = _toItem(s);
-    mediaItem.add(item);
     // The cover (or Biga's own artwork when a song has none) for the
-    // notification, lock screen, car and watch.
-    final art = await artwork.fileUri(s) ?? await artwork.fallbackUri();
-    if (art != null && current?.id == s.id) mediaItem.add(item.copyWith(artUri: art));
+    // notification, lock screen, car and watch. Published together with the
+    // title so the lock screen doesn't flash an empty cover between songs.
+    Uri? art;
+    try {
+      art = await (() async => await artwork.fileUri(s) ?? await artwork.fallbackUri())().timeout(
+        const Duration(seconds: 2),
+      );
+    } catch (_) {
+      art = null;
+    }
+    if (current?.id != s.id) return;
+    mediaItem.add(art == null ? item : item.copyWith(artUri: art));
   }
 
   MediaItem _toItem(Song s) => MediaItem(
@@ -353,11 +375,13 @@ class BigaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   AudioSource _source(Song s) => AudioSource.uri(Uri.parse(s.uri), tag: s.id);
 
   Future<void> _load(List<Song> order, int index, {Duration position = Duration.zero}) async {
+    _publishedId = null;
     songs.add(List.unmodifiable(order));
     queue.add([for (final s in order) _toItem(s)]);
     if (order.isEmpty) {
       await _player.stop();
       currentIndex.add(-1);
+      mediaItem.add(null);
       return;
     }
     try {

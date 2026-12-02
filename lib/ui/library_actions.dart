@@ -17,8 +17,9 @@ Future<bool> requestAccessAndScan(BuildContext context, WidgetRef ref, {bool qui
     if (quiet) return false;
     status = await permission.request();
   }
-  if (sdk >= 33) {
-    // Needed for the playback notification on Android 13+. Not required.
+  if (sdk >= 33 && !quiet) {
+    // Lets Biga show playback controls in the notification shade on Android
+    // 13+. Not required. Asked only when the listener taps, never at launch.
     await Permission.notification.request();
   }
   if (!status.isGranted) {

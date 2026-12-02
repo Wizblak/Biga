@@ -21,7 +21,7 @@ import '../widgets/pressable.dart';
 import 'equalizer_sheet.dart';
 import 'playback_sheet.dart';
 
-const kAppVersion = '2.1.5';
+const kAppVersion = '2.2.0';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -143,7 +143,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
               _SwitchRow(
                 title: 'Automatic lyrics',
-                subtitle: 'Find lyrics when you open the lyrics view. Sends song title and artist to LRCLIB; saves results for offline listening.',
+                subtitle: 'Find lyrics when you open the lyrics view. Sends the song title, artist, album and length to LRCLIB; saves results for offline listening.',
                 value: s.autoLyrics,
                 onChanged: (v) => n.update((x) => x.copyWith(autoLyrics: v)),
               ),
