@@ -53,12 +53,26 @@ class LibraryRepository {
 
   final MediaStoreBridge _media;
 
-  /// Songs saved from the last scan, for instant startup.
+  /// Songs saved from the last scan plus imported files, for instant startup.
+  /// Imported files are added even when the device was never scanned (music
+  /// access declined), so they survive a restart.
   List<Song> cached() {
     final box = Boxes.get(Boxes.library);
-    final raw = box.get('songs') as List?;
-    if (raw == null) return const [];
-    return [for (final m in raw) Song.fromMap(m as Map)];
+    final raw = box.get('songs') as List? ?? const [];
+    final hidden = hiddenIds();
+    final songs = <Song>[];
+    final seen = <String>{};
+    for (final m in raw) {
+      if (m is! Map) continue;
+      final s = Song.fromMap(m);
+      if (hidden.contains(s.id) || !seen.add(s.id)) continue;
+      songs.add(s);
+    }
+    for (final s in _imported()) {
+      if (hidden.contains(s.id) || !seen.add(s.id)) continue;
+      songs.add(s);
+    }
+    return songs;
   }
 
   bool get hasScanned => Boxes.get(Boxes.library).get('scanned') == true;

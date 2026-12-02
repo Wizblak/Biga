@@ -37,7 +37,12 @@ class ArtworkService {
       return SynchronousFuture(v);
     }
     return _pending.putIfAbsent(key, () async {
-      final data = await _media.artwork(s.uri);
+      Uint8List? data;
+      try {
+        data = await _media.artwork(s.uri);
+      } catch (_) {
+        data = null; // never leave a failed load stuck in _pending
+      }
       _bytes[key] = (data == null || data.isEmpty) ? null : data;
       while (_bytes.length > _maxEntries) {
         _bytes.remove(_bytes.keys.first);
@@ -54,7 +59,11 @@ class ArtworkService {
     _diskDir ??= await Directory('${(await getTemporaryDirectory()).path}/art').create(recursive: true);
     final safe = keyFor(s).replaceAll(RegExp(r'[^a-zA-Z0-9]'), '_');
     final f = File('${_diskDir!.path}/$safe.jpg');
-    if (!f.existsSync()) await f.writeAsBytes(data, flush: true);
+    try {
+      if (!f.existsSync()) await f.writeAsBytes(data, flush: true);
+    } on FileSystemException {
+      return null; // storage full: the notification falls back to Biga's cover
+    }
     return f.uri;
   }
 

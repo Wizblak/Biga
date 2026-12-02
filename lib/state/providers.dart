@@ -270,7 +270,7 @@ class SleepTimerState {
 
 class SleepTimerNotifier extends Notifier<SleepTimerState> {
   Timer? _timer;
-  StreamSubscription<int>? _songSub;
+  final _songSubs = <StreamSubscription<Object?>>[];
 
   @override
   SleepTimerState build() {
@@ -280,9 +280,11 @@ class SleepTimerNotifier extends Notifier<SleepTimerState> {
 
   void _cancelAll() {
     _timer?.cancel();
-    _songSub?.cancel();
     _timer = null;
-    _songSub = null;
+    for (final sub in _songSubs) {
+      sub.cancel();
+    }
+    _songSubs.clear();
   }
 
   void start(Duration d) {
@@ -296,9 +298,21 @@ class SleepTimerNotifier extends Notifier<SleepTimerState> {
     _cancelAll();
     final handler = ref.read(audioHandlerProvider);
     final startIndex = handler.currentIndex.value;
-    _songSub = handler.currentIndex.skip(1).listen((i) {
-      if (i != startIndex) _fire();
-    });
+    // Stops when the song finishes, including with repeat one or on the last
+    // song, or when the listener skips to another song.
+    _songSubs
+      ..add(
+        handler.songEnded.listen((_) {
+          _fire();
+          // The next song has just begun; leave it ready at its start.
+          unawaited(handler.seek(Duration.zero));
+        }),
+      )
+      ..add(
+        handler.currentIndex.skip(1).listen((i) {
+          if (i != startIndex) _fire();
+        }),
+      );
     state = const SleepTimerState(endOfSong: true);
   }
 

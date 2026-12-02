@@ -37,7 +37,7 @@ class LyricsService {
 
   final http.Client _client;
   static const _host = 'lrclib.net';
-  static const _userAgent = 'Biga/2.1.0 (Android music player)';
+  static const _userAgent = 'Biga/2.2.0 (Android music player)';
   static const maxLrcBytes = 2 * 1024 * 1024;
 
   Lyrics? cached(String songId) {
